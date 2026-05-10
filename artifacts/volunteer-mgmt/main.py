@@ -19,6 +19,9 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{os.path.join(BASE_DIR, "volunteer_mgmt.db")}'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'vms-dev-secret-key-2024')
+    # Required for session cookies to work inside the Replit iframe proxy (cross-site context)
+    app.config['SESSION_COOKIE_SAMESITE'] = 'None'
+    app.config['SESSION_COOKIE_SECURE'] = True
 
     db.init_app(app)
     app.register_blueprint(bp)
