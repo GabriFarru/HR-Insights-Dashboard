@@ -21,7 +21,8 @@ def login_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
         if not session.get('logged_in'):
-            return redirect(url_for('main.login', next=request.url))
+            # Use path only — never the full URL — to avoid redirect loops through the proxy
+            return redirect(url_for('main.login', next=request.path))
         return f(*args, **kwargs)
     return decorated
 

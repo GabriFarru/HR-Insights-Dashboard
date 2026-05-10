@@ -1,0 +1,301 @@
+Build a Volunteer Management System as a full-stack web app.
+Use Python (Flask or FastAPI) for the backend, plain HTML/CSS/JS for the
+frontend, and SQLite for the database.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## DATA MODEL — read this first, it shapes everything
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+There are TWO separate layers:
+
+LAYER 1 — Person (permanent record, never deleted)
+  A person is created once and stays forever.
+  Fields: full name, email, phone, country, language(s), photo (optional).
+  A person can have many Experiences over time.
+
+LAYER 2 — Experience (one record per stay/application)
+  Each time a person applies or works with the organization,
+  a new Experience is created linked to their Person record.
+  Fields:
+    - person_id (FK → Person)
+    - application_text (what they wrote this time)
+    - status: Applicant → Approved for interview → Hired →
+              In house → Active → Alumni
+    - hostel / location assigned
+    - role / department
+    - start_date, end_date
+    - interview_impressions (manager notes from this round's interview)
+    - manager_feedback (filled at end of experience, via in-app form)
+    - google_form_response_url (link to their submitted Google Form, optional)
+    - no_show flag (boolean)
+    - created_at timestamp
+
+LAYER 3 — ExperienceComment (many per Experience)
+  Free-form comments added by the manager at any point during an experience.
+  Fields: experience_id (FK), author, text, created_at.
+
+LAYER 4 — Promotion (many per Experience)
+  Fields: experience_id (FK), new_role, date, notes.
+
+This means:
+- One person → many experiences
+- One experience → many comments, many promotions
+- The Person page shows the full history across ALL experiences
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 1. Person profile page  /people/
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Shows the permanent record at the top:
+  name, email, phone, country, language(s)
+
+Then a full timeline below, ordered newest → oldest,
+showing EVERY experience this person has had:
+
+  ┌─────────────────────────────────────────────┐
+  │ Experience #2  •  May 2026 – Aug 2026        │
+  │ Hostel: Amsterdam Central  •  Role: Host     │
+  │ Status: Active                               │
+  │                                              │
+  │ Application text: "..."                      │
+  │ Interview impressions: "..."                 │
+  │ Manager feedback: "..."  [Edit]              │
+  │                                              │
+  │ Promotions:                                  │
+  │   Jun 12 → Senior Host                      │
+  │                                              │
+  │ Comments:                                    │
+  │   May 3 — Maria: "Great first week"         │
+  │   [+ Add comment]                            │
+  └─────────────────────────────────────────────┘
+  ┌─────────────────────────────────────────────┐
+  │ Experience #1  •  Jan 2025 – Apr 2025        │
+  │ Status: Alumni                               │
+  │ Manager feedback: "Very reliable, recommend" │
+  │ Comments: [2 comments]                       │
+  └─────────────────────────────────────────────┘
+
+Button at top: [+ New experience] — opens a form to start
+a new application for this person without re-entering
+their base info (name, email, phone, country, language).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 2. People list  /people
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Table of all people ever recorded (past and present).
+Columns: name, country, language, total experiences,
+         last experience status, last hostel, last end date.
+Search bar: filter by name, email, or country.
+Click a row → goes to /people/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 3. New application flow
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When a new person applies:
+  1. Manager searches /people by email to check if they exist.
+  2. If found → click [+ New experience] on their existing profile.
+     The form pre-fills name/email/phone/country/language.
+  3. If not found → click [New person + experience] which creates
+     both a Person record and their first Experience in one form.
+
+The application form (filled by manager, IN the app) captures:
+  - Person base info (if new): name, email, phone, country, language
+  - Application text (what the candidate wrote / sent externally)
+  - Hostel assigned
+  - Role
+  - Start date, end date (estimated)
+  - Interview impressions (can be filled later)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 4. In-app manager feedback form
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+On each Experience, there is a "Manager feedback" section.
+This is filled INSIDE the app (not only via Google Forms).
+
+Fields:
+  - Overall rating: 1–5 stars
+  - Would you accept them again? Yes / No / Maybe
+  - Strengths (text)
+  - Areas to improve (text)
+  - General notes (text)
+  - Date of feedback
+
+The manager can edit this feedback at any time.
+It is visible on the Person's profile timeline forever.
+
+Google Forms integration (optional, complementary):
+  - The end-of-experience reminder email still includes the
+    Google Forms link for external/additional feedback.
+  - The manager can also paste the Google Form response URL
+    into the experience record to keep a reference.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 5. Comments on experiences
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Any manager can add a timestamped comment to any experience
+at any time (during or after). Comments are append-only
+(no editing), shown oldest → newest within each experience.
+Each comment shows: author name, date, text.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 6. Recruitment pipeline — automated emails
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Status changes trigger emails automatically:
+
+"Approved for interview" →
+  Email to candidate with Calendly link.
+
+"Hired" →
+  Welcome email with onboarding link.
+
+Both links configurable in Settings.
+Use Gmail SMTP or SendGrid. Credentials in .env.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 7. Start-date arrival check
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Daily job: find all experiences with status "Hired"
+and start_date == today.
+
+→ Email manager: name, phone, email, hostel.
+→ Two action links in the email:
+    [✓ Arrived]      → /confirm-arrival/?arrived=true
+    [✗ No show]      → /confirm-arrival/?arrived=false
+
+On "Arrived":
+  - Status → "In house"
+  - Auto-create Employee record (copy all fields from Person + Experience)
+  - Note: "Auto-registered on arrival — [date]"
+  - Redirect to employee record
+
+On "No show":
+  - Set no_show = true on the Experience
+  - Add automatic comment: "No-show on [date]"
+  - Redirect to person's profile for manual action
+
+Log each notification; do not resend if already sent today.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 8. End-of-experience feedback reminder
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Daily job: if any experience's end_date is within N days
+(configurable, default 7):
+→ Email manager with name, end date, Google Forms link,
+  and a direct link to the in-app feedback form for that experience.
+→ Log to avoid duplicates.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 9. Visual schedule — calendar grid  /schedule
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Toggle at top: "All hostels" or filter by hostel.
+
+Layout: months stacked vertically.
+Each month: header row + day columns (1…31).
+Each row = one active experience (person name shown).
+Colored cell = active that day, shows name/initials.
+Empty cell = not active.
+
+Colors: unique pastel per person (not per experience),
+so returning volunteers keep their color across experiences.
+
+End date within 7 days  → red border (2px solid #E24B4A)
+End date within 8–30 days → amber border (2px solid #BA7517)
+
+First column: person name, links to /people/.
+Legend above grid. Horizontally scrollable.
+
+Per-hostel view: one section per hostel with its own grid.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 10. Employees page  /employees
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Table of confirmed employees (status = In house or Active).
+Columns: name, email, phone, country, hostel, role,
+         start date, end date, status.
+Clicking a row → goes to /people/ (their full profile).
+Employees can also be added manually.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 11. Settings page
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Manager configures without touching code:
+- Calendly link
+- Onboarding link
+- Google Forms feedback link
+- Days before end date to trigger reminder (default 7)
+- Manager email address(es)
+- List of hostels (add, rename, remove)
+- SMTP / SendGrid credentials
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 12. Dashboard  /
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+- Total active volunteers (breakdown per hostel)
+- Volunteers ending this month
+- Volunteers starting today (arrival-pending badge)
+- Open applicants
+- Recent activity log (status changes, comments, feedback)
+- Quick stat: people who have had 2+ experiences ("returning volunteers")
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 13. Auth
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Single-admin login (username + password in .env).
+All pages require login.
+/confirm-arrival links use a short-lived signed token
+so the manager can click from email without re-logging in.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## Folder structure
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/app
+  /templates
+    base.html
+    dashboard.html
+    people_list.html
+    person_profile.html   ← main profile + full experience timeline
+    experience_form.html  ← new/edit experience
+    feedback_form.html    ← in-app manager feedback
+    schedule.html
+    employees.html
+    settings.html
+  /static  ← CSS, JS
+  models.py        ← Person, Experience, ExperienceComment,
+                      Promotion, Employee, NotificationLog
+  routes.py
+  email_utils.py
+  scheduler.py
+  main.py
+  .env
+  requirements.txt
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## Build order
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DB models (Person, Experience, ExperienceComment,
+              Promotion, Employee, NotificationLog)
+2. People list + person profile page with experience timeline
+3. New person + new experience forms
+4. Status pipeline + automated emails
+5. In-app feedback form
+6. Comments system
+7. Arrival check job + /confirm-arrival route
+8. End-of-experience reminder job
+9. Calendar grid with hostel filter
+10. Employees page
+11. Settings page
+12. Dashboard

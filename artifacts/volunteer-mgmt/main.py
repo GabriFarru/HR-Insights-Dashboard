@@ -1,6 +1,7 @@
 import os
 import logging
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 from models import db
 from routes import bp
 from scheduler import start_scheduler
@@ -19,7 +20,9 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{os.path.join(BASE_DIR, "volunteer_mgmt.db")}'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'vms-dev-secret-key-2024')
-    # Required for session cookies to work inside the Replit iframe proxy (cross-site context)
+    # Tell Flask it's behind the Replit HTTPS proxy so it sets Secure cookies correctly
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+    # Cross-site iframe: SameSite=None requires Secure flag
     app.config['SESSION_COOKIE_SAMESITE'] = 'None'
     app.config['SESSION_COOKIE_SECURE'] = True
 
