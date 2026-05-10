@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Employee' if employee else 'Add Employee' }} — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('main.employee_list') }}" class="text-muted text-decoration-none small">
+    <i class="bi bi-arrow-left me-1"></i>Back to employees
+  </a>
+  <h4 class="fw-bold mt-2 mb-0">{{ 'Edit Employee' if employee else 'Add Employee' }}</h4>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width:760px">
+  <div class="card-body p-4">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Full Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" value="{{ employee.name if employee else '' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ employee.email or '' if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Phone Number</label>
+          <input type="tel" name="phone" class="form-control" value="{{ employee.phone or '' if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Country</label>
+          <input type="text" name="country" class="form-control" value="{{ employee.country or '' if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Language(s)</label>
+          <input type="text" name="languages" class="form-control" value="{{ employee.languages or '' if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Hostel / Location</label>
+          <select name="hostel_id" class="form-select">
+            <option value="">— Not assigned —</option>
+            {% for h in hostels %}
+            <option value="{{ h.id }}" {% if employee and employee.hostel_id == h.id %}selected{% endif %}>{{ h.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Role</label>
+          <input type="text" name="role" class="form-control" value="{{ employee.role or '' if employee else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Status</label>
+          <select name="status" class="form-select">
+            <option value="active" {% if not employee or employee.status == 'active' %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if employee and employee.status == 'inactive' %}selected{% endif %}>Inactive</option>
+            <option value="on_leave" {% if employee and employee.status == 'on_leave' %}selected{% endif %}>On Leave</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Start Date</label>
+          <input type="date" name="start_date" class="form-control"
+                 value="{{ employee.start_date.strftime('%Y-%m-%d') if employee and employee.start_date else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">End Date</label>
+          <input type="date" name="end_date" class="form-control"
+                 value="{{ employee.end_date.strftime('%Y-%m-%d') if employee and employee.end_date else '' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-medium">Notes</label>
+          <textarea name="notes" class="form-control" rows="4">{{ employee.notes or '' if employee else '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-check-lg me-1"></i>{{ 'Save Changes' if employee else 'Add Employee' }}
+        </button>
+        <a href="{{ url_for('main.employee_detail', eid=employee.id) if employee else url_for('main.employee_list') }}"
+           class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}{{ employee.name }} — Employee — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('main.employee_list') }}" class="text-muted text-decoration-none small">
+    <i class="bi bi-arrow-left me-1"></i>Back to employees
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <div>
+            <h4 class="fw-bold mb-1">{{ employee.name }}</h4>
+            {% if employee.created_from_volunteer_id %}
+            <span class="badge bg-success-subtle text-success border border-success border-opacity-25 mb-2">
+              <i class="bi bi-check-circle me-1"></i>Auto-registered on arrival
+            </span>
+            {% endif %}
+            <div class="text-muted small d-flex flex-wrap gap-2">
+              {% if employee.email %}<span><i class="bi bi-envelope me-1"></i>{{ employee.email }}</span>{% endif %}
+              {% if employee.phone %}<span><i class="bi bi-telephone me-1"></i>{{ employee.phone }}</span>{% endif %}
+              {% if employee.country %}<span><i class="bi bi-geo-alt me-1"></i>{{ employee.country }}</span>{% endif %}
+              {% if employee.languages %}<span><i class="bi bi-translate me-1"></i>{{ employee.languages }}</span>{% endif %}
+            </div>
+          </div>
+          <a href="{{ url_for('main.employee_edit', eid=employee.id) }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6">
+            <div class="text-muted small fw-medium mb-1">Role</div>
+            <div>{{ employee.role or '—' }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-medium mb-1">Status</div>
+            <span class="badge {% if employee.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ employee.status|title }}
+            </span>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-medium mb-1">Hostel / Location</div>
+            <div>{{ employee.hostel.name if employee.hostel else '—' }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-medium mb-1">Added</div>
+            <div>{{ employee.created_at.strftime('%b %d, %Y') }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-medium mb-1">Start Date</div>
+            <div>{{ employee.start_date.strftime('%b %d, %Y') if employee.start_date else '—' }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small fw-medium mb-1">End Date</div>
+            <div>{{ employee.end_date.strftime('%b %d, %Y') if employee.end_date else '—' }}</div>
+          </div>
+        </div>
+
+        {% if employee.notes %}
+        <div>
+          <div class="text-muted small fw-medium mb-1">Notes</div>
+          <div class="p-3 rounded" style="background:#f8fafc;font-size:.9rem;white-space:pre-wrap">{{ employee.notes }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    {% if volunteer %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-transparent fw-semibold py-3">
+        <i class="bi bi-person-lines-fill me-2 text-primary"></i>Source Volunteer Profile
+      </div>
+      <div class="card-body">
+        <p class="small text-muted mb-2">This employee was auto-created from a volunteer profile on arrival confirmation.</p>
+        <a href="{{ url_for('main.volunteer_detail', vid=volunteer.id) }}" class="btn btn-sm btn-outline-primary">
+          View volunteer profile
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="{{ url_for('main.employee_delete', eid=employee.id) }}"
+              onsubmit="return confirm('Delete this employee record? This cannot be undone.')">
+          <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+            <i class="bi bi-trash me-1"></i>Delete Employee Record
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

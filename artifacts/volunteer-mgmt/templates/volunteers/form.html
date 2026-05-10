@@ -8,7 +8,7 @@
   <h4 class="fw-bold mt-2 mb-0">{{ 'Edit Profile' if volunteer else 'Add New Volunteer' }}</h4>
 </div>
 
-<div class="card border-0 shadow-sm" style="max-width:720px">
+<div class="card border-0 shadow-sm" style="max-width:760px">
   <div class="card-body p-4">
     <form method="post">
       <div class="row g-3">
@@ -21,6 +21,10 @@
           <input type="email" name="email" class="form-control" value="{{ volunteer.email if volunteer else '' }}" required>
         </div>
         <div class="col-md-6">
+          <label class="form-label small fw-medium">Phone Number</label>
+          <input type="tel" name="phone" class="form-control" value="{{ volunteer.phone or '' if volunteer else '' }}" placeholder="+1 555 000 0000">
+        </div>
+        <div class="col-md-6">
           <label class="form-label small fw-medium">Country</label>
           <input type="text" name="country" class="form-control" value="{{ volunteer.country or '' if volunteer else '' }}">
         </div>
@@ -28,6 +32,18 @@
           <label class="form-label small fw-medium">Language(s)</label>
           <input type="text" name="languages" class="form-control" placeholder="e.g. English, Spanish"
                  value="{{ volunteer.languages or '' if volunteer else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Hostel / Location</label>
+          <select name="hostel_id" class="form-select">
+            <option value="">— Not assigned —</option>
+            {% for h in hostels %}
+            <option value="{{ h.id }}"
+              {% if volunteer and volunteer.hostel_id == h.id %}selected{% endif %}>
+              {{ h.name }}
+            </option>
+            {% endfor %}
+          </select>
         </div>
         <div class="col-md-6">
           <label class="form-label small fw-medium">Role / Position</label>
@@ -51,8 +67,7 @@
         <div class="col-12">
           <label class="form-label small fw-medium">Initial Status</label>
           <select name="status" class="form-select">
-            {% for key, label in [('applicant','Applicant'),('approved_for_interview','Approved for Interview'),
-                                   ('hired','Hired'),('active_volunteer','Active Volunteer'),('alumni','Alumni')] %}
+            {% for key, label in status_labels.items() %}
             <option value="{{ key }}">{{ label }}</option>
             {% endfor %}
           </select>
@@ -64,7 +79,7 @@
                     placeholder="What the applicant wrote when they applied…">{{ volunteer.application_text or '' if volunteer else '' }}</textarea>
         </div>
         <div class="col-12">
-          <label class="form-label small fw-medium">Interview Notes</label>
+          <label class="form-label small fw-medium">Interview Impressions / Notes</label>
           <textarea name="interview_notes" class="form-control" rows="4"
                     placeholder="Notes from the first interview…">{{ volunteer.interview_notes or '' if volunteer else '' }}</textarea>
         </div>

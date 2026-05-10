@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Volunteer Manager{% endblock %}</title>
+  <title>{% block title %}Volunteer Hub{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
@@ -12,12 +12,11 @@
 
 {% if session.get('logged_in') %}
 <div class="d-flex" style="min-height:100vh">
-  <!-- Sidebar -->
-  <nav class="vms-sidebar d-flex flex-column p-0" style="width:230px;min-width:230px">
+  <nav class="vms-sidebar d-flex flex-column p-0">
     <div class="vms-sidebar-brand px-4 py-4">
       <i class="bi bi-people-fill me-2"></i>Volunteer Hub
     </div>
-    <ul class="nav flex-column px-2 flex-grow-1">
+    <ul class="nav flex-column px-2 flex-grow-1 pt-1">
       <li class="nav-item">
         <a class="vms-nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
            href="{{ url_for('main.dashboard') }}">
@@ -25,15 +24,21 @@
         </a>
       </li>
       <li class="nav-item">
-        <a class="vms-nav-link {% if 'volunteer' in request.endpoint and request.endpoint != 'main.timeline' %}active{% endif %}"
+        <a class="vms-nav-link {% if 'volunteer' in (request.endpoint or '') and 'employee' not in (request.endpoint or '') and request.endpoint != 'main.schedule' %}active{% endif %}"
            href="{{ url_for('main.volunteer_list') }}">
           <i class="bi bi-person-lines-fill me-2"></i>Volunteers
         </a>
       </li>
       <li class="nav-item">
-        <a class="vms-nav-link {% if request.endpoint == 'main.timeline' %}active{% endif %}"
-           href="{{ url_for('main.timeline') }}">
-          <i class="bi bi-bar-chart-steps me-2"></i>Timeline
+        <a class="vms-nav-link {% if 'employee' in (request.endpoint or '') %}active{% endif %}"
+           href="{{ url_for('main.employee_list') }}">
+          <i class="bi bi-briefcase-fill me-2"></i>Employees
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="vms-nav-link {% if request.endpoint == 'main.schedule' %}active{% endif %}"
+           href="{{ url_for('main.schedule') }}">
+          <i class="bi bi-calendar3 me-2"></i>Schedule
         </a>
       </li>
       <li class="nav-item">
@@ -50,7 +55,6 @@
     </div>
   </nav>
 
-  <!-- Main content -->
   <div class="flex-grow-1 d-flex flex-column" style="overflow-x:hidden">
     <main class="flex-grow-1 p-4 p-lg-5" style="background:#f8fafc">
       {% with messages = get_flashed_messages(with_categories=true) %}

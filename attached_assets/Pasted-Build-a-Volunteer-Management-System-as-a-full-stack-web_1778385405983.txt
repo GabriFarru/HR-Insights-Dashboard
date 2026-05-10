@@ -1,0 +1,189 @@
+Build a Volunteer Management System as a full-stack web app.
+Use Python (Flask or FastAPI) for the backend, plain HTML/CSS/JS for the
+frontend, and SQLite for the database.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 1. Candidate & volunteer profiles
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Each person must have a profile with:
+- Full name, email, phone number [NEW]
+- Country, language(s)
+- Application text (what they wrote when applying)
+- First interview impressions (text field filled by the manager)
+- Status: Applicant → Approved for interview → Hired → In house → Active → Alumni
+- Assigned hostel / location [NEW]
+- Start date and end date (finish date)
+- Role / department
+- Promotion history (log with date, new role, and notes)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 2. Recruitment pipeline — automated emails
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+When manager marks candidate as "Approved for interview":
+→ Send email to candidate with the manager's Calendly link to schedule a call.
+
+When manager marks candidate as "Hired":
+→ Send personalized welcome email with:
+   - Confirmation of acceptance
+   - Link to the online onboarding process
+
+Both links are configurable in the app Settings page.
+Use Gmail SMTP (app password) or SendGrid. Credentials stored in .env.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 3. Start-date arrival check [NEW]
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Run a daily background job (APScheduler) that checks all volunteers
+whose status is "Hired" and whose start_date == today.
+
+For each one found:
+→ Send an email notification to the manager with:
+   - Volunteer's full name, phone number, and email
+   - Their assigned hostel / location
+   - Two action buttons (links):
+       [✓ Yes, they arrived]  →  GET /confirm-arrival/?arrived=true
+       [✗ Did not show up]    →  GET /confirm-arrival/?arrived=false
+
+When the manager clicks "Yes, they arrived":
+→ Change status from "Hired" to "In house"
+→ Automatically create an Employee record in the Employees table with:
+   - All profile data copied over (name, email, phone, country, language,
+     hostel, role, start date, end date)
+   - A note: "Auto-registered on arrival confirmation — [date]"
+→ Redirect manager to the new employee record page
+
+When the manager clicks "Did not show up":
+→ Status stays "Hired" but adds a flag: no_show = true
+→ Add a note on the profile with today's date
+→ Send manager to the profile page to take action manually
+
+Log each notification to avoid sending it more than once per day.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 4. End-of-experience feedback reminder
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Daily job that checks if any volunteer's end date is within N days
+(N is configurable in Settings, default 7).
+
+→ Email manager with volunteer's name, end date, and Google Forms link.
+→ Log each reminder to avoid duplicates.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 5. Promotion tracking
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+On each volunteer's profile:
+- Button "Record promotion": new role, date, notes
+- Full promotion timeline shown on the profile page
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 6. Visual schedule — calendar grid
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Page: /schedule
+Two views selectable by a toggle at the top: "All hostels" and per-hostel. [NEW]
+
+LAYOUT:
+- Months shown sequentially, scrolling down
+- Each month has a header: "Month Year"
+- Column headers: day numbers 1 … 30/31
+- Each ROW is one volunteer
+- Each CELL = one day:
+    If active that day → fill with volunteer's color, show name/initials
+    If not active     → empty white cell
+
+COLOR RULES:
+- Each volunteer gets a unique pastel color (cycle through:
+  teal, purple, coral, pink, blue, amber, green)
+- Text inside cell: dark shade of same color family
+- End date within 7 days  → red border outline (2px solid #E24B4A)
+- End date within 8–30 days → amber border (2px solid #BA7517)
+
+TABLE STYLING:
+- Cell: min-width 32px, height 26px, font-size 10–11px, font-weight 500
+- 0.5px light gray borders between cells
+- First column: volunteer name, 100px fixed, links to their profile
+- Horizontally scrollable
+- Color legend above the grid
+
+PER-HOSTEL VIEW [NEW]:
+- A tab or dropdown at the top lists all hostels
+- Selecting a hostel filters the grid to show only volunteers
+  assigned to that hostel
+- Each hostel view has its own section header with the hostel name
+- If "All hostels" is selected, show one section per hostel,
+  each with its own month grids, separated by a bold divider row
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 7. Employees table
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Separate /employees page with a table of all confirmed employees.
+Columns: name, email, phone, country, hostel, role, start date, end date, status.
+Clicking a row opens the full employee record.
+Employees can also be added manually (not just via arrival confirmation).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 8. Settings page
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Manager configures (no code changes needed):
+- Calendly link
+- Onboarding link
+- Google Forms feedback link
+- Days before end date to trigger reminder (default 7)
+- Manager email address(es)
+- List of hostels / locations (add, rename, remove)
+- SMTP / SendGrid credentials
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 9. Dashboard home
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Show:
+- Total active volunteers (and breakdown per hostel)
+- Volunteers ending this month
+- Volunteers starting today (with arrival-pending badge)
+- Open applicants
+- Recent activity log
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## 10. Auth
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Single-admin login (username + password in .env).
+All pages require login. /confirm-arrival/ links work when
+the manager is logged in (or include a secure token in the URL).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## Folder structure
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/app
+  /templates       ← Jinja2 HTML
+  /static          ← CSS, JS
+  models.py        ← SQLite models (SQLAlchemy)
+  routes.py        ← all routes
+  email_utils.py   ← email sending
+  scheduler.py     ← all background jobs
+  main.py          ← entry point
+  .env             ← secrets (do not commit)
+  requirements.txt
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+## Build order
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. DB models (volunteers, employees, hostels, promotions, logs)
+2. Volunteer CRUD + profile page (with phone, hostel field)
+3. Status pipeline + email triggers (interview approved, hired)
+4. Arrival check job + /confirm-arrival route + auto employee creation
+5. Calendar grid page with hostel filter
+6. End-of-experience reminder job
+7. Employees page
+8. Settings page
+9. Dashboard

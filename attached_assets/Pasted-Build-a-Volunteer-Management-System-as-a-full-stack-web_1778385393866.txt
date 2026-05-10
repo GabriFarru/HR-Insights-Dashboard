@@ -1,0 +1,135 @@
+Build a Volunteer Management System as a full-stack web app.
+Use Python (Flask or FastAPI) for the backend, plain HTML/CSS/JS for the frontend, and SQLite for the database.
+
+---
+
+## 1. Candidate & volunteer profiles
+
+Each person must have a profile with:
+- Full name, email, country, language(s)
+- Application text (what they wrote when applying)
+- First interview impressions (text field filled by the manager)
+- Status: Applicant → Approved for interview → Hired → Active → Alumni
+- Start date and end date (finish date)
+- Role / department
+- Promotion history (log with date, new role, and notes)
+
+---
+
+## 2. Recruitment pipeline — automated emails
+
+When manager marks candidate as "Approved for interview":
+→ Send email to candidate with the manager's Calendly link to schedule a call.
+
+When manager marks candidate as "Hired":
+→ Send personalized welcome email with:
+   - Confirmation of acceptance
+   - Link to the online onboarding process
+
+Both links are configurable in the app Settings page.
+Use Gmail SMTP (app password) or SendGrid. Credentials stored in .env.
+
+---
+
+## 3. End-of-experience feedback reminder
+
+Run a daily background job (APScheduler) that:
+- Checks if any volunteer's end date is within N days (configurable in Settings)
+- Sends an email to the manager with:
+  - Volunteer's name and end date
+  - Direct link to the Google Forms feedback form (configurable in Settings)
+  - Message asking manager to approve the volunteer's work
+- Logs each reminder to avoid sending duplicates
+
+---
+
+## 4. Promotion tracking
+
+On each volunteer's profile page:
+- Button to "Record promotion": new role, date, notes
+- Timeline showing full promotion history with dates
+
+---
+
+## 5. Visual schedule — calendar grid (IMPORTANT: exact format below)
+
+Create a /schedule page with a calendar grid that works like a spreadsheet:
+
+LAYOUT:
+- The page shows months sequentially (one after another, scrolling down)
+- Each month has a header row: "Month Year" (e.g. "May 2026")
+- Below the month header, column headers show day numbers: 1, 2, 3, ... 30/31
+- Each ROW is one volunteer
+- Each CELL represents one day
+- If the volunteer is active on that day (between their start and end date):
+  → Fill the cell with that volunteer's assigned color
+  → Show their name or initials inside the cell (like "Elisa" or "El")
+- If not active: cell is empty/white
+
+COLOR RULES:
+- Assign a unique pastel background color to each volunteer automatically
+  (cycle through a predefined palette, e.g. teal, purple, coral, pink, blue, amber, green)
+- Text inside the colored cell should be a dark shade of the same color family
+- If the volunteer's end date is within 7 days from today:
+  → Add a red border outline to their cells (outline: 2px solid #E24B4A)
+- If end date is within 8–30 days:
+  → Add an amber/orange border (outline: 2px solid #BA7517)
+
+TABLE STYLING:
+- Each cell: min-width 32px, height 26px, font-size 10–11px, font-weight 500
+- Border: 0.5px solid light gray between cells
+- Month header row: slightly darker background, bold text, full-width colspan
+- Volunteer name column (first column): fixed, 100px wide, shows full name, gray background
+- The table should be horizontally scrollable if there are many days
+- Show a color legend above the calendar mapping each color to a volunteer name
+
+INTERACTION:
+- Clicking a volunteer's name in the row goes to their profile page
+- A dropdown at the top lets the manager filter by month or show all months
+
+---
+
+## 6. Settings page (no code changes needed)
+
+Manager can configure:
+- Calendly link
+- Onboarding link
+- Google Forms feedback link
+- Days before end date to send reminder (default: 7)
+- Manager email address
+- SMTP/SendGrid credentials
+
+---
+
+## 7. Dashboard home
+
+Show: total active volunteers, volunteers ending this month, open applicants, recent activity log.
+
+---
+
+## 8. Auth
+
+Simple single-admin login (username + password in .env). All pages require login.
+
+---
+
+## Folder structure
+
+/app
+  /templates       ← Jinja2 HTML
+  /static          ← CSS, JS
+  models.py        ← SQLite models (SQLAlchemy)
+  routes.py        ← all routes
+  email_utils.py   ← email sending
+  scheduler.py     ← daily reminder job
+  main.py          ← entry point
+  .env             ← secrets
+  requirements.txt
+
+Build in this order:
+1. DB models + volunteer CRUD
+2. Email automation (status triggers)
+3. Calendar grid page (section 5)
+4. Reminder scheduler
+5. Settings page
+6. Dashboard

@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block title %}Schedule — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">Schedule</h4>
+    <p class="text-muted small mb-0">Calendar grid — each cell is one day</p>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="card border-0 shadow-sm p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-medium mb-1">View</label>
+      <select id="hostelFilter" class="form-select form-select-sm">
+        <option value="all">All hostels</option>
+        {% for h in hostels %}
+        <option value="{{ h.id }}">{{ h.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-medium mb-1">Jump to month</label>
+      <select id="monthJump" class="form-select form-select-sm">
+        <option value="">All months</option>
+      </select>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="d-flex gap-3 small">
+        <span><span style="display:inline-block;width:14px;height:14px;border:2px solid #E24B4A;vertical-align:middle"></span> Ending ≤ 7 days</span>
+        <span><span style="display:inline-block;width:14px;height:14px;border:2px solid #BA7517;vertical-align:middle"></span> Ending ≤ 30 days</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Color legend -->
+<div id="legend" class="d-flex flex-wrap gap-2 mb-3 small"></div>
+
+<!-- Calendar output -->
+<div id="calendar-root"></div>
+
+{% if not volunteers %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-calendar3 fs-1 mb-3 d-block"></i>
+    No active volunteers with start and end dates yet.
+    <a href="{{ url_for('main.volunteer_new') }}">Add one</a> to see the schedule.
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const VOLUNTEERS = {{ vol_data_json|safe }};
+const HOSTELS = {{ hostel_data_json|safe }};
+const TODAY = new Date('{{ today }}T00:00:00');
+
+function parseDate(s) { return new Date(s + 'T00:00:00'); }
+function isoDate(d) { return d.toISOString().slice(0, 10); }
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+
+function daysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function buildGrid(volunteers) {
+  if (!volunteers.length) return '<p class="text-muted py-4 text-center small">No volunteers match this filter.</p>';
+
+  const allDates = volunteers.flatMap(v => [parseDate(v.start), parseDate(v.end)]);
+  const minDate = new Date(Math.min(...allDates));
+  const maxDate = new Date(Math.max(...allDates));
+
+  // Collect months
+  const months = [];
+  let cur = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+  const endMonth = new Date(maxDate.getFullYear(), maxDate.getMonth(), 1);
+  while (cur <= endMonth) {
+    months.push({ year: cur.getFullYear(), month: cur.getMonth() });
+    cur.setMonth(cur.getMonth() + 1);
+  }
+
+  // Populate month jump dropdown
+  const jump = document.getElementById('monthJump');
+  const existingOptions = new Set([...jump.options].map(o => o.value));
+  months.forEach(m => {
+    const key = m.year + '-' + m.month;
+    if (!existingOptions.has(key)) {
+      const label = new Date(m.year, m.month, 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+      const opt = document.createElement('option');
+      opt.value = key; opt.textContent = label;
+      jump.appendChild(opt);
+    }
+  });
+
+  const MONTH_NAMES = ['January','February','March','April','May','June',
+                        'July','August','September','October','November','December'];
+
+  let html = '';
+
+  months.forEach(({ year, month }) => {
+    const days = daysInMonth(year, month);
+    const monthId = `m-${year}-${month}`;
+    html += `<div class="vms-month-block mb-4" id="${monthId}">`;
+    html += `<div class="fw-bold mb-2 text-secondary">${MONTH_NAMES[month]} ${year}</div>`;
+    html += '<div style="overflow-x:auto"><table class="vms-cal-table">';
+
+    // Header row
+    html += '<thead><tr>';
+    html += '<th class="vms-name-col">Volunteer</th>';
+    for (let d = 1; d <= days; d++) {
+      const dayDate = new Date(year, month, d);
+      const isToday = isoDate(dayDate) === isoDate(TODAY);
+      html += `<th class="${isToday ? 'vms-today-col' : ''}">${d}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    // Volunteer rows
+    volunteers.forEach(v => {
+      const vStart = parseDate(v.start);
+      const vEnd = parseDate(v.end);
+      let borderStyle = '';
+      if (v.days_left !== null) {
+        if (v.days_left <= 7) borderStyle = 'outline: 2px solid #E24B4A;';
+        else if (v.days_left <= 30) borderStyle = 'outline: 2px solid #BA7517;';
+      }
+      const initials = v.name.split(' ').map(w => w[0]).join('').slice(0, 3);
+
+      html += '<tr>';
+      html += `<td class="vms-name-col"><a href="${v.url}" class="text-decoration-none text-dark small fw-medium">${v.name}</a></td>`;
+
+      for (let d = 1; d <= days; d++) {
+        const dayDate = new Date(year, month, d);
+        const active = dayDate >= vStart && dayDate <= vEnd;
+        if (active) {
+          html += `<td style="background:${v.color_bg};color:${v.color_text};${borderStyle}" title="${v.name}">${initials}</td>`;
+        } else {
+          html += '<td></td>';
+        }
+      }
+      html += '</tr>';
+    });
+
+    html += '</tbody></table></div></div>';
+  });
+
+  return html;
+}
+
+function buildAllHostelsView(hostelFilter) {
+  if (hostelFilter !== 'all') {
+    const hid = parseInt(hostelFilter);
+    const filtered = VOLUNTEERS.filter(v => v.hostel_id === hid);
+    return buildGrid(filtered);
+  }
+
+  // Group by hostel
+  const hostelMap = {};
+  VOLUNTEERS.forEach(v => {
+    const key = v.hostel_id || 0;
+    if (!hostelMap[key]) hostelMap[key] = { name: v.hostel_name, vols: [] };
+    hostelMap[key].vols.push(v);
+  });
+
+  let html = '';
+  Object.values(hostelMap).forEach(group => {
+    html += `<div class="vms-hostel-divider mb-3"><span>${group.name}</span></div>`;
+    html += buildGrid(group.vols);
+  });
+  return html || '<p class="text-muted py-4 text-center small">No volunteers to display.</p>';
+}
+
+function buildLegend() {
+  const legend = document.getElementById('legend');
+  legend.innerHTML = '';
+  VOLUNTEERS.forEach(v => {
+    legend.innerHTML += `
+      <span class="d-flex align-items-center gap-1" style="font-size:12px">
+        <span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${v.color_bg};border:1px solid ${v.color_text}44"></span>
+        <a href="${v.url}" class="text-decoration-none text-dark">${v.name}</a>
+      </span>`;
+  });
+}
+
+function render() {
+  const hostelFilter = document.getElementById('hostelFilter').value;
+  document.getElementById('calendar-root').innerHTML = buildAllHostelsView(hostelFilter);
+}
+
+document.getElementById('hostelFilter').addEventListener('change', () => {
+  document.getElementById('monthJump').innerHTML = '<option value="">All months</option>';
+  render();
+});
+
+document.getElementById('monthJump').addEventListener('change', function() {
+  if (!this.value) return;
+  const el = document.getElementById('m-' + this.value.replace('-', '-'));
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+if (VOLUNTEERS.length) {
+  buildLegend();
+  render();
+}
+</script>
+{% endblock %}
