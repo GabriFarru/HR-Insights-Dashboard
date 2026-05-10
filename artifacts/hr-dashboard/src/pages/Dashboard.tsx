@@ -133,21 +133,25 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Pipeline breakdown */}
+        {/* Pipeline status donut */}
         <div className="bg-card border border-border rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-foreground mb-4">Pipeline Breakdown</h2>
+          <h2 className="text-sm font-semibold text-foreground mb-2">Pipeline Status</h2>
           <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={pipelineChartData} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 91%)" />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-              <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
-              <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid hsl(214 32% 91%)", fontSize: 12 }} />
-              <Bar dataKey="value" name="Candidates" radius={[4, 4, 0, 0]}>
-                {pipelineChartData.map((entry, i) => (
+            <PieChart>
+              <Pie
+                data={pipelineChartData.filter((d) => d.value > 0)}
+                cx="50%" cy="50%"
+                innerRadius={52} outerRadius={80}
+                dataKey="value" nameKey="name"
+                paddingAngle={2}
+              >
+                {pipelineChartData.filter((d) => d.value > 0).map((entry, i) => (
                   <Cell key={i} fill={entry.fill} />
                 ))}
-              </Bar>
-            </BarChart>
+              </Pie>
+              <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid hsl(214 32% 91%)", fontSize: 12 }} />
+              <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
+            </PieChart>
           </ResponsiveContainer>
         </div>
 

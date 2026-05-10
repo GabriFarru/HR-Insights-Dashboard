@@ -223,7 +223,7 @@ export default function Pipeline() {
   const dateFromParam = dateFrom || undefined;
   const dateToParam = dateTo || undefined;
 
-  const { data: candidates, isLoading } = useListCandidates({ officeId: officeParam, status: statusParam });
+  const { data: candidates, isLoading } = useListCandidates({ officeId: officeParam, status: statusParam, dateFrom: dateFromParam, dateTo: dateToParam });
   const { data: offices } = useListOffices();
   const { data: pipeline } = useGetPipelineStats({ officeId: officeParam, dateFrom: dateFromParam, dateTo: dateToParam });
   const deleteCandidate = useDeleteCandidate();
