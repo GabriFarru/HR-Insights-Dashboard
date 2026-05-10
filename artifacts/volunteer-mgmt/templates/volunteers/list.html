@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Volunteers — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Volunteers</h4>
+    <p class="text-muted small mb-0">All profiles in the system</p>
+  </div>
+  <a href="{{ url_for('main.volunteer_new') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Add Volunteer
+  </a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="card border-0 shadow-sm p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-medium mb-1">Search</label>
+      <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Name, email, or role…">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-medium mb-1">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All statuses</option>
+        {% for key, label in status_labels.items() %}
+        <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-medium mb-1">Department</label>
+      <select name="department" class="form-select form-select-sm">
+        <option value="">All departments</option>
+        {% for d in departments %}
+        <option value="{{ d }}" {% if dept_filter == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+      <a href="{{ url_for('main.volunteer_list') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
+    </div>
+  </div>
+</form>
+
+<!-- Table -->
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light small text-muted">
+        <tr>
+          <th class="ps-4">Name</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>End Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in volunteers %}
+        <tr>
+          <td class="ps-4 fw-medium">
+            <a href="{{ url_for('main.volunteer_detail', vid=v.id) }}" class="text-decoration-none text-dark">
+              {{ v.name }}
+            </a>
+            <div class="text-muted small">{{ v.country or '' }}</div>
+          </td>
+          <td class="small text-muted">{{ v.email }}</td>
+          <td>
+            <span class="badge vms-status-{{ v.status }}">{{ v.status_label() }}</span>
+          </td>
+          <td class="small">{{ v.role or '—' }}</td>
+          <td class="small text-muted">{{ v.department or '—' }}</td>
+          <td class="small">
+            {% if v.end_date %}
+              {% set days = v.days_until_end() %}
+              <span class="{{ 'text-danger fw-semibold' if days is not none and days <= 7 else ('text-warning fw-semibold' if days is not none and days <= 30 else 'text-muted') }}">
+                {{ v.end_date.strftime('%b %d, %Y') }}
+                {% if days is not none and days >= 0 %}<small>({{ days }}d)</small>{% endif %}
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="pe-4 text-end">
+            <a href="{{ url_for('main.volunteer_detail', vid=v.id) }}" class="btn btn-sm btn-outline-primary me-1">View</a>
+            <a href="{{ url_for('main.volunteer_edit', vid=v.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-5">
+            No volunteers found.
+            <a href="{{ url_for('main.volunteer_new') }}">Add the first one.</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if volunteers %}
+  <div class="card-footer bg-transparent text-muted small py-2 px-4">
+    {{ volunteers|length }} result{{ 's' if volunteers|length != 1 else '' }}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+{% block title %}Timeline — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Volunteer Timeline</h4>
+    <p class="text-muted small mb-0">Gantt view of active volunteers</p>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
+  <span class="small text-muted">Color by department:</span>
+  {% for dept, color in dept_color_map.items() %}
+  <span class="d-flex align-items-center gap-1 small">
+    <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:{{ color }}"></span>
+    {{ dept }}
+  </span>
+  {% endfor %}
+  <span class="ms-3 d-flex align-items-center gap-1 small">
+    <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#f97316"></span>Ending ≤ 30 days
+  </span>
+  <span class="d-flex align-items-center gap-1 small">
+    <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#ef4444"></span>Ending ≤ 7 days
+  </span>
+</div>
+
+{% if volunteers %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <div id="gantt-container" style="overflow-x:auto">
+      <canvas id="ganttCanvas" style="display:block"></canvas>
+    </div>
+    <div class="text-muted small mt-3 text-center">
+      Click a volunteer bar to view their profile.
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="bi bi-bar-chart-steps fs-1 mb-3 d-block"></i>
+    No active volunteers with start and end dates.
+    <a href="{{ url_for('main.volunteer_new') }}">Add one</a> to see the timeline.
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const VOLUNTEERS = [
+  {% for v in volunteers %}
+  {
+    id: {{ v.id }},
+    name: {{ v.name|tojson }},
+    role: {{ (v.role or '')|tojson }},
+    dept: {{ (v.department or 'Unassigned')|tojson }},
+    start: {{ v.start_date.isoformat()|tojson }},
+    end: {{ v.end_date.isoformat()|tojson }},
+    daysLeft: {{ v.days_until_end()|default('null') }},
+    color: {{ dept_color_map.get(v.department or 'Unassigned', '#3b82f6')|tojson }},
+    url: {{ url_for('main.volunteer_detail', vid=v.id)|tojson }},
+  },
+  {% endfor %}
+];
+const TODAY = {{ today.isoformat()|tojson }};
+
+(function () {
+  if (!VOLUNTEERS.length) return;
+
+  const canvas = document.getElementById('ganttCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const ROW_H = 44;
+  const LABEL_W = 200;
+  const PAD = 16;
+
+  function parseDate(s) { return new Date(s + 'T00:00:00'); }
+
+  const allDates = VOLUNTEERS.flatMap(v => [parseDate(v.start), parseDate(v.end)]);
+  const todayDate = parseDate(TODAY);
+  allDates.push(todayDate);
+  const minDate = new Date(Math.min(...allDates));
+  const maxDate = new Date(Math.max(...allDates));
+  minDate.setDate(minDate.getDate() - 7);
+  maxDate.setDate(maxDate.getDate() + 14);
+
+  const totalDays = (maxDate - minDate) / 864e5;
+
+  const container = document.getElementById('gantt-container');
+  const W = Math.max(container.clientWidth || 800, 700);
+  const chartW = W - LABEL_W - PAD * 2;
+  const H = ROW_H * VOLUNTEERS.length + 60;
+
+  canvas.width = W;
+  canvas.height = H;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+
+  function xForDate(d) {
+    return LABEL_W + ((d - minDate) / 864e5 / totalDays) * chartW;
+  }
+
+  // Header months
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, W, 30);
+
+  const cur = new Date(minDate);
+  cur.setDate(1);
+  ctx.font = '11px Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#6b7280';
+  while (cur <= maxDate) {
+    const x = xForDate(cur);
+    const label = cur.toLocaleString('default', { month: 'short', year: '2-digit' });
+    ctx.fillText(label, x + 4, 18);
+    ctx.strokeStyle = '#e5e7eb';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+    cur.setMonth(cur.getMonth() + 1);
+  }
+
+  // Today line
+  const todayX = xForDate(todayDate);
+  ctx.strokeStyle = '#ef4444';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(todayX, 0);
+  ctx.lineTo(todayX, H);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+  ctx.fillStyle = '#ef4444';
+  ctx.fillText('TODAY', todayX + 3, 12);
+
+  // Rows
+  const clickAreas = [];
+  VOLUNTEERS.forEach((v, i) => {
+    const y = 30 + i * ROW_H;
+
+    // Alternating row bg
+    if (i % 2 === 0) {
+      ctx.fillStyle = '#f9fafb';
+      ctx.fillRect(0, y, W, ROW_H);
+    }
+
+    // Name label
+    ctx.font = '13px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#111827';
+    ctx.fillText(v.name.length > 22 ? v.name.slice(0, 22) + '…' : v.name, 8, y + 18);
+    ctx.font = '11px Inter, system-ui, sans-serif';
+    ctx.fillStyle = '#6b7280';
+    ctx.fillText((v.role || v.dept).slice(0, 26), 8, y + 32);
+
+    // Bar
+    const x1 = xForDate(parseDate(v.start));
+    const x2 = xForDate(parseDate(v.end));
+    const barW = Math.max(x2 - x1, 4);
+
+    let barColor = v.color;
+    if (v.daysLeft !== null && v.daysLeft <= 7) barColor = '#ef4444';
+    else if (v.daysLeft !== null && v.daysLeft <= 30) barColor = '#f97316';
+
+    const barY = y + 8;
+    const barH = ROW_H - 18;
+    const r = 4;
+
+    ctx.beginPath();
+    ctx.moveTo(x1 + r, barY);
+    ctx.lineTo(x1 + barW - r, barY);
+    ctx.arcTo(x1 + barW, barY, x1 + barW, barY + r, r);
+    ctx.lineTo(x1 + barW, barY + barH - r);
+    ctx.arcTo(x1 + barW, barY + barH, x1 + barW - r, barY + barH, r);
+    ctx.lineTo(x1 + r, barY + barH);
+    ctx.arcTo(x1, barY + barH, x1, barY + barH - r, r);
+    ctx.lineTo(x1, barY + r);
+    ctx.arcTo(x1, barY, x1 + r, barY, r);
+    ctx.closePath();
+    ctx.fillStyle = barColor + 'cc';
+    ctx.fill();
+    ctx.strokeStyle = barColor;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    clickAreas.push({ x: x1, y: barY, w: barW, h: barH, url: v.url });
+  });
+
+  canvas.addEventListener('click', function (e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    for (const area of clickAreas) {
+      if (mx >= area.x && mx <= area.x + area.w && my >= area.y && my <= area.y + area.h) {
+        window.location.href = area.url;
+        return;
+      }
+    }
+  });
+
+  canvas.addEventListener('mousemove', function (e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    let hit = false;
+    for (const area of clickAreas) {
+      if (mx >= area.x && mx <= area.x + area.w && my >= area.y && my <= area.y + area.h) {
+        hit = true;
+        break;
+      }
+    }
+    canvas.style.cursor = hit ? 'pointer' : 'default';
+  });
+}());
+</script>
+{% endblock %}

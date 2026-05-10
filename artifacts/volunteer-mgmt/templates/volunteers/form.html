@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if volunteer else 'New Volunteer' }} — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a href="{{ url_for('main.volunteer_list') }}" class="text-muted text-decoration-none small">
+    <i class="bi bi-arrow-left me-1"></i>Back to volunteers
+  </a>
+  <h4 class="fw-bold mt-2 mb-0">{{ 'Edit Profile' if volunteer else 'Add New Volunteer' }}</h4>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width:720px">
+  <div class="card-body p-4">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Full Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" value="{{ volunteer.name if volunteer else '' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Email <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control" value="{{ volunteer.email if volunteer else '' }}" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Country</label>
+          <input type="text" name="country" class="form-control" value="{{ volunteer.country or '' if volunteer else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Language(s)</label>
+          <input type="text" name="languages" class="form-control" placeholder="e.g. English, Spanish"
+                 value="{{ volunteer.languages or '' if volunteer else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Role / Position</label>
+          <input type="text" name="role" class="form-control" value="{{ volunteer.role or '' if volunteer else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Department</label>
+          <input type="text" name="department" class="form-control" value="{{ volunteer.department or '' if volunteer else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Start Date</label>
+          <input type="date" name="start_date" class="form-control"
+                 value="{{ volunteer.start_date.strftime('%Y-%m-%d') if volunteer and volunteer.start_date else '' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">Expected End Date</label>
+          <input type="date" name="end_date" class="form-control"
+                 value="{{ volunteer.end_date.strftime('%Y-%m-%d') if volunteer and volunteer.end_date else '' }}">
+        </div>
+        {% if not volunteer %}
+        <div class="col-12">
+          <label class="form-label small fw-medium">Initial Status</label>
+          <select name="status" class="form-select">
+            {% for key, label in [('applicant','Applicant'),('approved_for_interview','Approved for Interview'),
+                                   ('hired','Hired'),('active_volunteer','Active Volunteer'),('alumni','Alumni')] %}
+            <option value="{{ key }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="col-12">
+          <label class="form-label small fw-medium">Application Text</label>
+          <textarea name="application_text" class="form-control" rows="4"
+                    placeholder="What the applicant wrote when they applied…">{{ volunteer.application_text or '' if volunteer else '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-medium">Interview Notes</label>
+          <textarea name="interview_notes" class="form-control" rows="4"
+                    placeholder="Notes from the first interview…">{{ volunteer.interview_notes or '' if volunteer else '' }}</textarea>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary fw-semibold">
+          <i class="bi bi-check-lg me-1"></i>{{ 'Save Changes' if volunteer else 'Add Volunteer' }}
+        </button>
+        <a href="{{ url_for('main.volunteer_detail', vid=volunteer.id) if volunteer else url_for('main.volunteer_list') }}"
+           class="btn btn-outline-secondary">Cancel</a>
+        {% if volunteer %}
+        <form method="post" action="{{ url_for('main.volunteer_delete', vid=volunteer.id) }}"
+              class="ms-auto" onsubmit="return confirm('Delete {{ volunteer.name }}? This cannot be undone.')">
+          <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash me-1"></i>Delete
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

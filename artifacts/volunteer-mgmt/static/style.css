@@ -1,0 +1,168 @@
+/* ── Volunteer Hub — custom styles ── */
+
+body.vms-body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 0.9rem;
+}
+
+/* Sidebar */
+.vms-sidebar {
+  background: #1e293b;
+  color: #f1f5f9;
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+.vms-sidebar-brand {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.vms-nav-link {
+  display: flex;
+  align-items: center;
+  padding: .6rem .9rem;
+  border-radius: 8px;
+  color: #94a3b8;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+  margin-bottom: 2px;
+  font-weight: 500;
+}
+
+.vms-nav-link:hover {
+  background: rgba(255,255,255,.07);
+  color: #f1f5f9;
+}
+
+.vms-nav-link.active {
+  background: rgba(99,102,241,.25);
+  color: #a5b4fc;
+}
+
+/* KPI icon */
+.vms-kpi-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Login logo */
+.vms-logo-circle {
+  width: 56px;
+  height: 56px;
+  background: #4f46e5;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Status badges */
+.badge.vms-status-applicant            { background: #6b7280; }
+.badge.vms-status-approved_for_interview { background: #3b82f6; }
+.badge.vms-status-hired                { background: #10b981; }
+.badge.vms-status-active_volunteer     { background: #6366f1; }
+.badge.vms-status-alumni               { background: #8b5cf6; }
+
+/* Pipeline stepper */
+.vms-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.vms-pipeline::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.vms-pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.vms-pipeline-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  border: 2px solid #e2e8f0;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+
+.vms-pipeline-step.done .vms-pipeline-dot {
+  background: #10b981;
+  border-color: #10b981;
+}
+
+.vms-pipeline-step.active .vms-pipeline-dot {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79,70,229,.15);
+}
+
+.vms-pipeline-label {
+  color: #6b7280;
+}
+
+.vms-pipeline-step.done .vms-pipeline-label,
+.vms-pipeline-step.active .vms-pipeline-label {
+  color: #111827;
+  font-weight: 500;
+}
+
+/* Card shadows */
+.card {
+  border-radius: 12px !important;
+}
+
+.card-header {
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* Table tweaks */
+.table > :not(caption) > * > * {
+  padding-top: .65rem;
+  padding-bottom: .65rem;
+}
+
+/* Responsive sidebar collapse on small screens */
+@media (max-width: 768px) {
+  .vms-sidebar {
+    width: 56px !important;
+    min-width: 56px !important;
+  }
+  .vms-sidebar-brand,
+  .vms-nav-link span,
+  .vms-nav-link .bi + *,
+  .vms-sidebar .px-4.py-3 a span {
+    display: none;
+  }
+  .vms-nav-link {
+    justify-content: center;
+    padding: .7rem;
+  }
+  .vms-nav-link .bi {
+    font-size: 1.15rem;
+    margin: 0 !important;
+  }
+}

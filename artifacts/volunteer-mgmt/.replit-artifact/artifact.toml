@@ -1,0 +1,17 @@
+kind = "web"
+previewPath = "/volunteer-mgmt"
+title = "Volunteer Management System"
+version = "1.0.0"
+id = "artifacts/volunteer-mgmt"
+router = "path"
+
+[[services]]
+name = "web"
+paths = ["/volunteer-mgmt"]
+localPort = 5000
+
+[services.development]
+run = "cd /home/runner/workspace/artifacts/volunteer-mgmt && python main.py"
+
+[services.env]
+PORT = "5000"

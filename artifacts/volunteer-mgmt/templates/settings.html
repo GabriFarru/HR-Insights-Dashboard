@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Settings — Volunteer Hub{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h4 class="fw-bold mb-0">Settings</h4>
+  <p class="text-muted small mb-0">Configure email automation and app behaviour</p>
+</div>
+
+<form method="post" style="max-width:680px">
+  <!-- Automation Links -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent fw-semibold py-3">
+      <i class="bi bi-link-45deg me-2 text-primary"></i>Automation Links
+    </div>
+    <div class="card-body p-4">
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Calendly Link</label>
+        <input type="url" name="calendly_link" class="form-control"
+               value="{{ settings.get('calendly_link', '') }}"
+               placeholder="https://calendly.com/your-link">
+        <div class="form-text">Sent in the interview-approval email to candidates.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Onboarding Link</label>
+        <input type="url" name="onboarding_link" class="form-control"
+               value="{{ settings.get('onboarding_link', '') }}"
+               placeholder="https://…">
+        <div class="form-text">Sent in the hired welcome email.</div>
+      </div>
+      <div class="mb-0">
+        <label class="form-label small fw-medium">Feedback Form Link (Google Forms)</label>
+        <input type="url" name="feedback_form_link" class="form-control"
+               value="{{ settings.get('feedback_form_link', '') }}"
+               placeholder="https://forms.gle/…">
+        <div class="form-text">Included in the end-of-experience reminder email to the manager.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminder Settings -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent fw-semibold py-3">
+      <i class="bi bi-bell me-2 text-warning"></i>Reminder Settings
+    </div>
+    <div class="card-body p-4">
+      <div class="mb-3">
+        <label class="form-label small fw-medium">Days Before End Date to Send Reminder</label>
+        <input type="number" name="reminder_days" class="form-control" style="max-width:120px"
+               value="{{ settings.get('reminder_days', '7') }}" min="1" max="90">
+        <div class="form-text">The background job runs daily at 08:00 UTC.</div>
+      </div>
+      <div class="mb-0">
+        <label class="form-label small fw-medium">Manager Email (reminder recipient)</label>
+        <input type="email" name="manager_email" class="form-control"
+               value="{{ settings.get('manager_email', '') }}"
+               placeholder="manager@org.org">
+      </div>
+    </div>
+  </div>
+
+  <!-- SMTP -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent fw-semibold py-3">
+      <i class="bi bi-envelope-at me-2 text-success"></i>Email (SMTP) Configuration
+    </div>
+    <div class="card-body p-4">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label class="form-label small fw-medium">SMTP Host</label>
+          <input type="text" name="smtp_host" class="form-control"
+                 value="{{ settings.get('smtp_host', 'smtp.gmail.com') }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-medium">SMTP Port</label>
+          <input type="number" name="smtp_port" class="form-control"
+                 value="{{ settings.get('smtp_port', '587') }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">SMTP Username</label>
+          <input type="email" name="smtp_user" class="form-control"
+                 value="{{ settings.get('smtp_user', '') }}"
+                 placeholder="yourname@gmail.com">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-medium">SMTP Password / App Password</label>
+          <input type="password" name="smtp_password" class="form-control"
+                 value="{{ settings.get('smtp_password', '') }}"
+                 placeholder="Gmail app password">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-medium">From Address (optional)</label>
+          <input type="email" name="email_from" class="form-control"
+                 value="{{ settings.get('email_from', '') }}"
+                 placeholder="Defaults to SMTP username">
+        </div>
+      </div>
+      <div class="alert alert-info alert-sm mt-3 mb-0 py-2 small">
+        <i class="bi bi-info-circle me-1"></i>
+        For Gmail, use an <a href="https://myaccount.google.com/apppasswords" target="_blank">App Password</a>
+        with 2-Step Verification enabled.
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-3 align-items-center">
+    <button type="submit" class="btn btn-primary fw-semibold">
+      <i class="bi bi-save me-1"></i>Save Settings
+    </button>
+    <form method="post" action="{{ url_for('main.trigger_reminders') }}">
+      <button type="submit" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-repeat me-1"></i>Trigger Reminder Check Now
+      </button>
+    </form>
+  </div>
+</form>
+{% endblock %}

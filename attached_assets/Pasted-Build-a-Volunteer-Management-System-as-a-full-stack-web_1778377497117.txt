@@ -1,0 +1,94 @@
+Build a Volunteer Management System as a full-stack web app. Use Python (Flask or FastAPI) for the backend and plain HTML/CSS/JS or React for the frontend. Use SQLite for the database. Structure it as a clean internal tool for a nonprofit or organization manager.
+
+---
+
+## Core features to implement
+
+### 1. Candidate & volunteer profiles
+Each person in the system must have a profile with:
+- Full name, email, country, language(s)
+- Application text (what they wrote when they applied)
+- Notes from the first interview (a text field the manager fills in)
+- Current status: Applicant → Approved for interview → Hired → Active volunteer → Alumni
+- Start date and expected end date (finish date)
+- Role / department
+- Promotion history (log of any role changes with dates and notes)
+
+### 2. Recruitment pipeline & automated emails
+When the manager marks a candidate as "Approved for interview":
+- Automatically send an email to the candidate with the manager's Calendly link so they can schedule a call.
+- Store the Calendly link as a config variable in the app settings.
+
+When the manager marks a candidate as "Hired":
+- Automatically send a personalized welcome email with:
+  - Confirmation of acceptance
+  - Onboarding instructions or a link to an online onboarding process
+  - The onboarding link should be configurable in app settings
+
+Use SendGrid or SMTP (Gmail SMTP with app password) for sending emails. Store credentials in environment variables.
+
+### 3. End-of-experience feedback automation
+Each volunteer has a finish date in their profile. Run a daily background job (use APScheduler or a cron-like task) that:
+- Checks if any volunteer's finish date is within 7 days (or exactly on the finish date — make this configurable)
+- If so, sends an email reminder to the manager with:
+  - The volunteer's name
+  - A direct link to the Google Forms feedback form (configurable in settings)
+  - A note asking the manager to approve the volunteer's work before their end date
+- Log each reminder sent so it's not sent twice
+
+### 4. Promotion tracking
+On each volunteer profile, the manager can:
+- Record a promotion: new role, date, and optional notes
+- View the full promotion history in a timeline
+- The promotion is saved in the database with a timestamp
+
+### 5. Visual schedule / timeline
+Create a visual Gantt-style timeline page showing all active volunteers:
+- Each volunteer is a row
+- A colored horizontal bar spans from their start date to their finish date
+- Color-code by department or status
+- Highlight volunteers ending within 30 days in amber/orange
+- Highlight volunteers ending within 7 days in red
+- This helps the manager see upcoming gaps and plan new hires
+
+---
+
+## App settings page
+The manager should be able to configure (without touching code):
+- Calendly link (used in interview-approved emails)
+- Onboarding link (used in hired emails)
+- Google Forms feedback link (used in end-of-experience reminders)
+- Reminder timing: how many days before finish date to send the manager email
+- Manager email address (recipient of feedback reminders)
+- Email sender credentials (SMTP host, port, user, password — or SendGrid API key)
+
+Store these in a `settings` table in the database or in a `.env` file.
+
+---
+
+## Technical requirements
+- All status changes (approved, hired, etc.) must trigger the corresponding email automatically — no manual step
+- The daily background job must run independently of user requests
+- Show success/error feedback in the UI after every action
+- The app should be usable on desktop; mobile-friendly is a bonus
+- Add basic authentication (a single admin login with username + password stored in env vars) to protect the tool
+- Include a simple dashboard home page showing: total active volunteers, volunteers ending this month, open applicants, and recent activity
+
+---
+
+## Folder structure suggestion
+```
+/app
+  /templates      ← HTML templates (if Flask/Jinja)
+  /static         ← CSS, JS
+  /models.py      ← database models
+  /routes.py      ← all routes
+  /email_utils.py ← email sending logic
+  /scheduler.py   ← background job for reminders
+  /settings.py    ← config/settings helpers
+  main.py         ← entry point
+  .env            ← secrets (do not commit)
+  requirements.txt
+```
+
+Start by building the database models and the volunteer profile CRUD, then the email automation, then the visual schedule, then the settings page.
