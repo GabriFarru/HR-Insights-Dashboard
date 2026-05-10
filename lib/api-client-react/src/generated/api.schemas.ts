@@ -214,6 +214,8 @@ export interface GrowthStats {
    */
   promotionRate: number | null;
   headcountByMonth?: MonthlyCount[];
+  /** Cumulative active headcount per month (hires minus terminations) */
+  cumulativeHeadcount?: MonthlyCount[];
 }
 
 export interface OfficeMetrics {

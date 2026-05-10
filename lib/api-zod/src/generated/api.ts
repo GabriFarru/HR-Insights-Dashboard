@@ -409,6 +409,17 @@ export const GetGrowthStatsResponse = zod.object({
       }),
     )
     .optional(),
+  cumulativeHeadcount: zod
+    .array(
+      zod.object({
+        month: zod.string().describe("YYYY-MM"),
+        count: zod.number(),
+      }),
+    )
+    .optional()
+    .describe(
+      "Cumulative active headcount per month (hires minus terminations)",
+    ),
 });
 
 /**

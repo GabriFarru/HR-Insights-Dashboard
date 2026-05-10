@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, UserCheck, Clock, TrendingUp, Building2, Award } from "lucide-react";
+import { Users, UserCheck, Clock, TrendingUp, Building2, Award, CheckCircle2 } from "lucide-react";
 import {
   useGetPipelineStats,
   useGetHiringTrend,
@@ -81,13 +81,13 @@ export default function Dashboard() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard label="Total Candidates" value={pipeline?.total ?? "—"} icon={Users} color="bg-blue-500" />
         <StatCard label="Interviewed" value={pipeline?.interviewed ?? "—"} icon={UserCheck} color="bg-indigo-500" />
+        <StatCard label="Approved" value={pipeline?.approved ?? "—"} sub="ready to advance" icon={CheckCircle2} color="bg-sky-500" />
         <StatCard label="Pending Manager" value={pipeline?.pendingManager ?? "—"} sub="awaiting response" icon={Clock} color="bg-amber-500" />
         <StatCard label="Hired" value={pipeline?.hired ?? "—"} sub={`${conversionRate}% conversion`} icon={TrendingUp} color="bg-emerald-500" />
         <StatCard label="Active Employees" value={retention?.totalActive ?? "—"} icon={Building2} color="bg-violet-500" />
-        <StatCard label="Promotions" value={growth?.totalPromotions ?? "—"} sub="total internal" icon={Award} color="bg-rose-500" />
       </div>
 
       {/* Charts row */}

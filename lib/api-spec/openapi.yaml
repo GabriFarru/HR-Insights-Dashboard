@@ -783,6 +783,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MonthlyCount"
+        cumulativeHeadcount:
+          type: array
+          description: "Cumulative active headcount per month (hires minus terminations)"
+          items:
+            $ref: "#/components/schemas/MonthlyCount"
 
     OfficeMetrics:
       type: object

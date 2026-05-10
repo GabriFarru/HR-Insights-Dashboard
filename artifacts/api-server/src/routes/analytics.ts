@@ -182,17 +182,51 @@ router.get("/analytics/growth", async (req, res): Promise<void> => {
   const promotedCount = rows.filter((r) => r.promotionCount > 0).length;
   const promotionRate = totalHires > 0 ? (promotedCount / totalHires) * 100 : null;
 
-  // Monthly headcount: group by YYYY-MM
-  const monthMap: Record<string, number> = {};
+  // Hires per month (for bar chart)
+  const hiresMap: Record<string, number> = {};
   for (const row of rows) {
     const key = row.hireDate.toISOString().slice(0, 7);
-    monthMap[key] = (monthMap[key] ?? 0) + 1;
+    hiresMap[key] = (hiresMap[key] ?? 0) + 1;
   }
-  const headcountByMonth = Object.entries(monthMap)
+  const headcountByMonth = Object.entries(hiresMap)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, count]) => ({ month, count }));
 
-  res.json({ totalHires, totalPromotions, promotionRate, headcountByMonth });
+  // Cumulative headcount over time: fetch ALL employees ignoring date window for cumulative calc
+  // We compute cumulative active headcount per month by replaying hire + termination events
+  const allRows = await db
+    .select({ hireDate: employeesTable.hireDate, terminationDate: employeesTable.terminationDate, officeId: employeesTable.officeId })
+    .from(employeesTable)
+    .where(officeId != null ? eq(employeesTable.officeId, officeId) : undefined);
+
+  // Build month range from earliest hire to now
+  const allHireDates = allRows.map((r) => r.hireDate.toISOString().slice(0, 7)).sort();
+  const startMonth = allHireDates[0] ?? new Date().toISOString().slice(0, 7);
+  const endMonth = new Date().toISOString().slice(0, 7);
+
+  const cumulativeMap: Record<string, number> = {};
+  const cur = new Date(startMonth + "-01");
+  const end = new Date(endMonth + "-01");
+  while (cur <= end) {
+    cumulativeMap[cur.toISOString().slice(0, 7)] = 0;
+    cur.setMonth(cur.getMonth() + 1);
+  }
+
+  for (const month of Object.keys(cumulativeMap).sort()) {
+    const monthEnd = new Date(month + "-01");
+    monthEnd.setMonth(monthEnd.getMonth() + 1);
+    cumulativeMap[month] = allRows.filter((r) => {
+      const hired = r.hireDate < monthEnd;
+      const stillActive = r.terminationDate == null || r.terminationDate >= monthEnd;
+      return hired && stillActive;
+    }).length;
+  }
+
+  const cumulativeHeadcount = Object.entries(cumulativeMap)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([month, count]) => ({ month, count }));
+
+  res.json({ totalHires, totalPromotions, promotionRate, headcountByMonth, cumulativeHeadcount });
 });
 
 // ─── Office Breakdown ──────────────────────────────────────────────────────────
@@ -219,6 +253,10 @@ router.get("/analytics/office-breakdown", async (req, res): Promise<void> => {
         .from(candidatesTable)
         .where(and(...candidateConditions));
 
+      const employeeConditions: SQL[] = [eq(employeesTable.officeId, office.id)];
+      if (dateFrom != null) employeeConditions.push(gte(employeesTable.hireDate, new Date(dateFrom)));
+      if (dateTo != null) employeeConditions.push(lte(employeesTable.hireDate, new Date(dateTo)));
+
       const employees = await db
         .select({
           status: employeesTable.status,
@@ -227,7 +265,7 @@ router.get("/analytics/office-breakdown", async (req, res): Promise<void> => {
           promotionCount: employeesTable.promotionCount,
         })
         .from(employeesTable)
-        .where(eq(employeesTable.officeId, office.id));
+        .where(and(...employeeConditions));
 
       const tenures = employees.map((e) => {
         const end = e.terminationDate ?? now;

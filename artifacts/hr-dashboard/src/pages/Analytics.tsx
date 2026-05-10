@@ -144,15 +144,27 @@ export default function Analytics() {
           <MetricTile label="Promotion Rate" value={growth?.promotionRate?.toFixed(1)} unit="%" />
         </div>
         <div className="bg-card border border-border rounded-xl p-5">
-          <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">Monthly Hires (Last 12 months)</p>
+          <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">Cumulative Headcount Over Time</p>
           <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={hiringTrend ?? []} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+            <LineChart data={growth?.cumulativeHeadcount ?? []} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 91%)" />
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
               <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid hsl(214 32% 91%)", fontSize: 12 }} />
-              <Line type="monotone" dataKey="count" stroke="#22c55e" strokeWidth={2} dot={{ r: 3 }} name="Hires" />
+              <Line type="monotone" dataKey="count" stroke="#22c55e" strokeWidth={2} dot={{ r: 3 }} name="Active Employees" />
             </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <p className="text-xs font-semibold text-muted-foreground mb-3 uppercase tracking-wide">New Hires Per Month (Last 12 months)</p>
+          <ResponsiveContainer width="100%" height={200}>
+            <BarChart data={hiringTrend ?? []} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(214 32% 91%)" />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+              <Tooltip contentStyle={{ borderRadius: 8, border: "1px solid hsl(214 32% 91%)", fontSize: 12 }} />
+              <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Hires" />
+            </BarChart>
           </ResponsiveContainer>
         </div>
       </section>
