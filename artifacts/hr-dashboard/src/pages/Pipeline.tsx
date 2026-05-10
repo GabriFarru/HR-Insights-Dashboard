@@ -103,6 +103,7 @@ function CandidateForm({
         {
           onSuccess: () => {
             qc.invalidateQueries({ queryKey: getListCandidatesQueryKey() });
+            qc.invalidateQueries({ queryKey: ["/api/analytics"] });
             toast({ title: "Candidate updated" });
             onClose();
           },
@@ -115,6 +116,7 @@ function CandidateForm({
         {
           onSuccess: () => {
             qc.invalidateQueries({ queryKey: getListCandidatesQueryKey() });
+            qc.invalidateQueries({ queryKey: ["/api/analytics"] });
             toast({ title: "Candidate added" });
             onClose();
           },
@@ -245,6 +247,7 @@ export default function Pipeline() {
     deleteCandidate.mutate({ id }, {
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: getListCandidatesQueryKey() });
+        qc.invalidateQueries({ queryKey: ["/api/analytics"] });
         toast({ title: "Candidate deleted" });
       },
     });

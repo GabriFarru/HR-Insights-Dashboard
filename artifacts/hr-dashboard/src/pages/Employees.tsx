@@ -98,6 +98,7 @@ function EmployeeForm({ employee, offices, onClose }: {
       update.mutate({ id: employee.id, data: payload }, {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
+          qc.invalidateQueries({ queryKey: ["/api/analytics"] });
           toast({ title: "Employee updated" });
           onClose();
         },
@@ -107,6 +108,7 @@ function EmployeeForm({ employee, offices, onClose }: {
       create.mutate({ data: payload as Parameters<typeof create.mutate>[0]["data"] }, {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
+          qc.invalidateQueries({ queryKey: ["/api/analytics"] });
           toast({ title: "Employee added" });
           onClose();
         },
@@ -241,6 +243,7 @@ export default function Employees() {
     deleteEmployee.mutate({ id }, {
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: getListEmployeesQueryKey() });
+        qc.invalidateQueries({ queryKey: ["/api/analytics"] });
         toast({ title: "Employee deleted" });
       },
     });

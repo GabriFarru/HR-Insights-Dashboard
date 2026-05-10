@@ -42,6 +42,7 @@ function OfficeForm({ office, onClose }: { office?: Office; onClose: () => void 
       update.mutate({ id: office.id, data: payload }, {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListOfficesQueryKey() });
+          qc.invalidateQueries({ queryKey: ["/api/analytics"] });
           toast({ title: "Office updated" });
           onClose();
         },
@@ -51,6 +52,7 @@ function OfficeForm({ office, onClose }: { office?: Office; onClose: () => void 
       create.mutate({ data: payload }, {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListOfficesQueryKey() });
+          qc.invalidateQueries({ queryKey: ["/api/analytics"] });
           toast({ title: "Office added" });
           onClose();
         },
@@ -107,6 +109,7 @@ export default function Settings() {
     deleteOffice.mutate({ id }, {
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: getListOfficesQueryKey() });
+        qc.invalidateQueries({ queryKey: ["/api/analytics"] });
         toast({ title: "Office deleted" });
       },
     });
