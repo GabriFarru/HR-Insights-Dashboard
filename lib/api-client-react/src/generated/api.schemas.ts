@@ -339,4 +339,12 @@ export type GetHiringTrendParams = {
    * @nullable
    */
   months?: number | null;
+  /**
+   * @nullable
+   */
+  dateFrom?: string | null;
+  /**
+   * @nullable
+   */
+  dateTo?: string | null;
 };

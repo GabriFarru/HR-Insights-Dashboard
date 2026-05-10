@@ -449,6 +449,8 @@ export const GetOfficeBreakdownResponse = zod.array(
 export const GetHiringTrendQueryParams = zod.object({
   officeId: zod.coerce.number().nullish(),
   months: zod.coerce.number().nullish(),
+  dateFrom: zod.coerce.string().nullish(),
+  dateTo: zod.coerce.string().nullish(),
 });
 
 export const GetHiringTrendResponseItem = zod.object({

@@ -295,13 +295,21 @@ router.get("/analytics/hiring-trend", async (req, res): Promise<void> => {
     res.status(400).json({ error: qp.error.message });
     return;
   }
-  const { officeId, months } = qp.data;
-  const lookback = months ?? 12;
+  const { officeId, months, dateFrom, dateTo } = qp.data;
 
-  const cutoff = new Date();
-  cutoff.setMonth(cutoff.getMonth() - lookback);
+  // Determine date window: explicit dateFrom/dateTo override months lookback
+  let cutoff: Date;
+  let windowEnd: Date;
+  if (dateFrom) {
+    cutoff = new Date(dateFrom);
+  } else {
+    const lookback = months ?? 12;
+    cutoff = new Date();
+    cutoff.setMonth(cutoff.getMonth() - lookback);
+  }
+  windowEnd = dateTo ? new Date(dateTo) : new Date();
 
-  const conditions: SQL[] = [gte(employeesTable.hireDate, cutoff)];
+  const conditions: SQL[] = [gte(employeesTable.hireDate, cutoff), lte(employeesTable.hireDate, windowEnd)];
   if (officeId != null) conditions.push(eq(employeesTable.officeId, officeId));
 
   const rows = await db
@@ -313,7 +321,7 @@ router.get("/analytics/hiring-trend", async (req, res): Promise<void> => {
   const monthMap: Record<string, number> = {};
   const cur = new Date(cutoff);
   cur.setDate(1);
-  const end = new Date();
+  const end = new Date(windowEnd);
   end.setDate(1);
   while (cur <= end) {
     const key = cur.toISOString().slice(0, 7);

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, UserCheck, CheckCircle2, Clock, TrendingUp } from "lucide-react";
 import {
   useListCandidates,
   useCreateCandidate,
   useUpdateCandidate,
   useDeleteCandidate,
   useListOffices,
+  useGetPipelineStats,
   getListCandidatesQueryKey,
 } from "@workspace/api-client-react";
 import type { Candidate } from "@workspace/api-client-react";
@@ -220,7 +221,15 @@ export default function Pipeline() {
 
   const { data: candidates, isLoading } = useListCandidates({ officeId: officeParam, status: statusParam });
   const { data: offices } = useListOffices();
+  const { data: pipeline } = useGetPipelineStats({ officeId: officeParam });
   const deleteCandidate = useDeleteCandidate();
+
+  const pipelineCards = [
+    { label: "Interviewed", value: pipeline?.interviewed, icon: UserCheck, color: "text-blue-600", bg: "bg-blue-50" },
+    { label: "Approved", value: pipeline?.approved, icon: CheckCircle2, color: "text-emerald-600", bg: "bg-emerald-50" },
+    { label: "Pending Manager", value: pipeline?.pendingManager, icon: Clock, color: "text-amber-600", bg: "bg-amber-50" },
+    { label: "Hired", value: pipeline?.hired, icon: TrendingUp, color: "text-violet-600", bg: "bg-violet-50" },
+  ];
 
   const filtered = (candidates ?? []).filter((c) =>
     !search || c.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -250,6 +259,21 @@ export default function Pipeline() {
         <Button onClick={openCreate} data-testid="button-add-candidate" className="gap-2">
           <Plus className="w-4 h-4" /> Add Candidate
         </Button>
+      </div>
+
+      {/* Pipeline KPI Summary Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {pipelineCards.map(({ label, value, icon: Icon, color, bg }) => (
+          <div key={label} className="bg-card border border-border rounded-xl p-4 flex items-center gap-3">
+            <div className={`w-9 h-9 rounded-lg ${bg} flex items-center justify-center flex-shrink-0`}>
+              <Icon className={`w-4 h-4 ${color}`} />
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{label}</p>
+              <p className="text-2xl font-bold text-foreground">{value ?? "—"}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Filters */}

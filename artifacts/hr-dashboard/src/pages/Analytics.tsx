@@ -44,7 +44,7 @@ export default function Analytics() {
   const { data: retention } = useGetRetentionStats({ officeId: officeParam, dateFrom: params.dateFrom, dateTo: params.dateTo });
   const { data: growth } = useGetGrowthStats(params);
   const { data: officeBreakdown } = useGetOfficeBreakdown({ dateFrom: params.dateFrom, dateTo: params.dateTo });
-  const { data: hiringTrend } = useGetHiringTrend({ officeId: officeParam, months: 12 });
+  const { data: hiringTrend } = useGetHiringTrend({ officeId: officeParam, dateFrom: params.dateFrom, dateTo: params.dateTo });
 
   const tenureBuckets = retention?.tenureBuckets ?? [];
   const headcountByMonth = growth?.headcountByMonth ?? [];
