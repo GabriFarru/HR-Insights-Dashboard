@@ -211,6 +211,8 @@ export default function Pipeline() {
   const [search, setSearch] = useState("");
   const [officeId, setOfficeId] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Candidate | undefined>();
   const qc = useQueryClient();
@@ -218,10 +220,12 @@ export default function Pipeline() {
 
   const officeParam = officeId === "all" ? undefined : Number(officeId);
   const statusParam = statusFilter === "all" ? undefined : statusFilter;
+  const dateFromParam = dateFrom || undefined;
+  const dateToParam = dateTo || undefined;
 
   const { data: candidates, isLoading } = useListCandidates({ officeId: officeParam, status: statusParam });
   const { data: offices } = useListOffices();
-  const { data: pipeline } = useGetPipelineStats({ officeId: officeParam });
+  const { data: pipeline } = useGetPipelineStats({ officeId: officeParam, dateFrom: dateFromParam, dateTo: dateToParam });
   const deleteCandidate = useDeleteCandidate();
 
   const pipelineCards = [
@@ -296,6 +300,8 @@ export default function Pipeline() {
             {offices?.map((o) => <SelectItem key={o.id} value={String(o.id)}>{o.name}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Input data-testid="filter-date-from" type="date" className="w-36 bg-card text-sm" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+        <Input data-testid="filter-date-to" type="date" className="w-36 bg-card text-sm" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
       </div>
 
       {/* Table */}

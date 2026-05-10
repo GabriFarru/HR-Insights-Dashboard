@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, UserCheck, Clock, TrendingUp, Building2, Award, CheckCircle2 } from "lucide-react";
+import { Users, UserCheck, Clock, TrendingUp, Building2, CheckCircle2 } from "lucide-react";
 import {
   useGetPipelineStats,
   useGetHiringTrend,
@@ -7,6 +7,7 @@ import {
   useGetGrowthStats,
   useListOffices,
 } from "@workspace/api-client-react";
+import { Input } from "@/components/ui/input";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis,
   CartesianGrid, Tooltip, ResponsiveContainer, Legend
@@ -36,13 +37,17 @@ function StatCard({ label, value, sub, icon: Icon, color }: {
 
 export default function Dashboard() {
   const [officeId, setOfficeId] = useState<string>("all");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const { data: offices } = useListOffices();
   const officeParam = officeId === "all" ? undefined : Number(officeId);
+  const dateFromParam = dateFrom || undefined;
+  const dateToParam = dateTo || undefined;
 
-  const { data: pipeline } = useGetPipelineStats({ officeId: officeParam });
-  const { data: trend } = useGetHiringTrend({ officeId: officeParam, months: 12 });
-  const { data: retention } = useGetRetentionStats({ officeId: officeParam });
-  const { data: growth } = useGetGrowthStats({ officeId: officeParam });
+  const { data: pipeline } = useGetPipelineStats({ officeId: officeParam, dateFrom: dateFromParam, dateTo: dateToParam });
+  const { data: trend } = useGetHiringTrend({ officeId: officeParam, dateFrom: dateFromParam, dateTo: dateToParam });
+  const { data: retention } = useGetRetentionStats({ officeId: officeParam, dateFrom: dateFromParam, dateTo: dateToParam });
+  const { data: growth } = useGetGrowthStats({ officeId: officeParam, dateFrom: dateFromParam, dateTo: dateToParam });
 
   const conversionRate = pipeline?.conversionRate?.toFixed(1) ?? "—";
   const avgTenureMonths = retention?.avgTenureDays
@@ -67,17 +72,22 @@ export default function Dashboard() {
           <h1 className="text-xl font-semibold text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Your recruiting and retention overview</p>
         </div>
-        <Select value={officeId} onValueChange={setOfficeId}>
-          <SelectTrigger data-testid="filter-office" className="w-44 bg-card">
-            <SelectValue placeholder="All offices" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All offices</SelectItem>
-            {offices?.map((o) => (
-              <SelectItem key={o.id} value={String(o.id)}>{o.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-2 flex-wrap justify-end">
+          <Input data-testid="filter-date-from" type="date" className="w-36 bg-card text-sm" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+          <span className="text-xs text-muted-foreground">to</span>
+          <Input data-testid="filter-date-to" type="date" className="w-36 bg-card text-sm" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+          <Select value={officeId} onValueChange={setOfficeId}>
+            <SelectTrigger data-testid="filter-office" className="w-44 bg-card">
+              <SelectValue placeholder="All offices" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All offices</SelectItem>
+              {offices?.map((o) => (
+                <SelectItem key={o.id} value={String(o.id)}>{o.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Stat cards */}

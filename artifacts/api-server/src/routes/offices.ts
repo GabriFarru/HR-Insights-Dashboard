@@ -51,7 +51,11 @@ router.patch("/offices/:id", async (req, res): Promise<void> => {
     res.status(404).json({ error: "Office not found" });
     return;
   }
-  res.json(UpdateOfficeResponse.parse(office));
+  const serialized = {
+    ...office,
+    createdAt: office.createdAt instanceof Date ? office.createdAt.toISOString() : office.createdAt,
+  };
+  res.json(UpdateOfficeResponse.parse(serialized));
 });
 
 router.delete("/offices/:id", async (req, res): Promise<void> => {
