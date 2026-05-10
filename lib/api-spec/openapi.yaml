@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HR Quality Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: offices
+    description: Office locations
+  - name: candidates
+    description: Candidate pipeline management
+  - name: employees
+    description: Employee records and retention
+  - name: analytics
+    description: Aggregated HR metrics and insights
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,429 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── Offices ───────────────────────────────────────────────────────────────
+  /offices:
+    get:
+      operationId: listOffices
+      tags: [offices]
+      summary: List all offices
+      responses:
+        "200":
+          description: List of offices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Office"
+    post:
+      operationId: createOffice
+      tags: [offices]
+      summary: Create an office
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfficeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Office"
+
+  /offices/{id}:
+    patch:
+      operationId: updateOffice
+      tags: [offices]
+      summary: Update an office
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OfficeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Office"
+    delete:
+      operationId: deleteOffice
+      tags: [offices]
+      summary: Delete an office
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Candidates ────────────────────────────────────────────────────────────
+  /candidates:
+    get:
+      operationId: listCandidates
+      tags: [candidates]
+      summary: List candidates with optional filters
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+    post:
+      operationId: createCandidate
+      tags: [candidates]
+      summary: Create a candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}:
+    get:
+      operationId: getCandidate
+      tags: [candidates]
+      summary: Get a candidate by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Candidate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateCandidate
+      tags: [candidates]
+      summary: Update a candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CandidateUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+    delete:
+      operationId: deleteCandidate
+      tags: [candidates]
+      summary: Delete a candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Employees ─────────────────────────────────────────────────────────────
+  /employees:
+    get:
+      operationId: listEmployees
+      tags: [employees]
+      summary: List employees with optional filters
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Employee"
+    post:
+      operationId: createEmployee
+      tags: [employees]
+      summary: Create an employee record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      tags: [employees]
+      summary: Get an employee by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Employee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateEmployee
+      tags: [employees]
+      summary: Update an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployeeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employee"
+    delete:
+      operationId: deleteEmployee
+      tags: [employees]
+      summary: Delete an employee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── Analytics ─────────────────────────────────────────────────────────────
+  /analytics/pipeline:
+    get:
+      operationId: getPipelineStats
+      tags: [analytics]
+      summary: Recruiting pipeline summary (counts by status)
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Pipeline stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PipelineStats"
+
+  /analytics/time-to-contact:
+    get:
+      operationId: getTimeToContact
+      tags: [analytics]
+      summary: Average days from application to first outreach and interview to manager response
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Time to contact metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimeToContactStats"
+
+  /analytics/retention:
+    get:
+      operationId: getRetentionStats
+      tags: [analytics]
+      summary: Employee retention and tenure metrics
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Retention stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetentionStats"
+
+  /analytics/growth:
+    get:
+      operationId: getGrowthStats
+      tags: [analytics]
+      summary: Headcount over time and promotion metrics
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Growth and promotion stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrowthStats"
+
+  /analytics/office-breakdown:
+    get:
+      operationId: getOfficeBreakdown
+      tags: [analytics]
+      summary: Key metrics broken down by office
+      parameters:
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Per-office metrics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OfficeMetrics"
+
+  /analytics/hiring-trend:
+    get:
+      operationId: getHiringTrend
+      tags: [analytics]
+      summary: Monthly hiring counts over time
+      parameters:
+        - name: officeId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: months
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Monthly hiring trend
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyCount"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +466,341 @@ components:
       required:
         - status
 
+    # ─── Office ──────────────────────────────────────────────────────────────
+    Office:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        city:
+          type: ["string", "null"]
+        country:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    OfficeInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        city:
+          type: string
+        country:
+          type: string
+
+    OfficeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        city:
+          type: string
+        country:
+          type: string
+
+    # ─── Candidate ───────────────────────────────────────────────────────────
+    Candidate:
+      type: object
+      required: [id, name, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        officeId:
+          type: ["integer", "null"]
+        officeName:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "interviewed | approved | pending_manager | hired | rejected | withdrawn"
+        appliedAt:
+          type: ["string", "null"]
+        interviewedAt:
+          type: ["string", "null"]
+        contactedAt:
+          type: ["string", "null"]
+        managerRespondedAt:
+          type: ["string", "null"]
+        hiredAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    CandidateInput:
+      type: object
+      required: [name, status]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        officeId:
+          type: integer
+        status:
+          type: string
+        appliedAt:
+          type: string
+        interviewedAt:
+          type: string
+        contactedAt:
+          type: string
+        managerRespondedAt:
+          type: string
+        hiredAt:
+          type: string
+        notes:
+          type: string
+
+    CandidateUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        officeId:
+          type: integer
+        status:
+          type: string
+        appliedAt:
+          type: string
+        interviewedAt:
+          type: string
+        contactedAt:
+          type: string
+        managerRespondedAt:
+          type: string
+        hiredAt:
+          type: string
+        notes:
+          type: string
+
+    # ─── Employee ─────────────────────────────────────────────────────────────
+    Employee:
+      type: object
+      required: [id, name, hireDate, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        department:
+          type: ["string", "null"]
+        officeId:
+          type: ["integer", "null"]
+        officeName:
+          type: ["string", "null"]
+        hireDate:
+          type: string
+        status:
+          type: string
+          description: "active | inactive | on_leave"
+        promotionCount:
+          type: integer
+        lastPromotionDate:
+          type: ["string", "null"]
+        terminationDate:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    EmployeeInput:
+      type: object
+      required: [name, hireDate, status]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        officeId:
+          type: integer
+        hireDate:
+          type: string
+        status:
+          type: string
+        promotionCount:
+          type: integer
+        lastPromotionDate:
+          type: string
+        terminationDate:
+          type: string
+        notes:
+          type: string
+
+    EmployeeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        officeId:
+          type: integer
+        hireDate:
+          type: string
+        status:
+          type: string
+        promotionCount:
+          type: integer
+        lastPromotionDate:
+          type: string
+        terminationDate:
+          type: string
+        notes:
+          type: string
+
+    # ─── Analytics ───────────────────────────────────────────────────────────
+    PipelineStats:
+      type: object
+      required: [total, interviewed, approved, pendingManager, hired, rejected, withdrawn]
+      properties:
+        total:
+          type: integer
+        interviewed:
+          type: integer
+        approved:
+          type: integer
+        pendingManager:
+          type: integer
+        hired:
+          type: integer
+        rejected:
+          type: integer
+        withdrawn:
+          type: integer
+        conversionRate:
+          type: number
+          description: "hired / total * 100"
+
+    TimeToContactStats:
+      type: object
+      required: [avgDaysToFirstContact, avgDaysInterviewToManagerResponse, sampleSize]
+      properties:
+        avgDaysToFirstContact:
+          type: ["number", "null"]
+          description: Average days from appliedAt to contactedAt
+        avgDaysInterviewToManagerResponse:
+          type: ["number", "null"]
+          description: Average days from interviewedAt to managerRespondedAt
+        sampleSize:
+          type: integer
+
+    RetentionStats:
+      type: object
+      required: [totalActive, totalInactive, avgTenureDays, medianTenureDays, turnoverRate]
+      properties:
+        totalActive:
+          type: integer
+        totalInactive:
+          type: integer
+        avgTenureDays:
+          type: ["number", "null"]
+        medianTenureDays:
+          type: ["number", "null"]
+        turnoverRate:
+          type: ["number", "null"]
+          description: "inactive / (active + inactive) * 100"
+        tenureBuckets:
+          type: array
+          items:
+            $ref: "#/components/schemas/TenureBucket"
+
+    TenureBucket:
+      type: object
+      required: [label, count]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+
+    GrowthStats:
+      type: object
+      required: [totalHires, totalPromotions, promotionRate]
+      properties:
+        totalHires:
+          type: integer
+        totalPromotions:
+          type: integer
+        promotionRate:
+          type: ["number", "null"]
+          description: "employees with at least one promotion / total employees"
+        headcountByMonth:
+          type: array
+          items:
+            $ref: "#/components/schemas/MonthlyCount"
+
+    OfficeMetrics:
+      type: object
+      required: [officeId, officeName, totalCandidates, hired, activeEmployees, avgTenureDays]
+      properties:
+        officeId:
+          type: integer
+        officeName:
+          type: string
+        totalCandidates:
+          type: integer
+        hired:
+          type: integer
+        activeEmployees:
+          type: integer
+        avgTenureDays:
+          type: ["number", "null"]
+        promotions:
+          type: integer
+
+    MonthlyCount:
+      type: object
+      required: [month, count]
+      properties:
+        month:
+          type: string
+          description: "YYYY-MM"
+        count:
+          type: integer
