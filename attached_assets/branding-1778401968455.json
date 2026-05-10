@@ -1,0 +1,159 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "Montserrat",
+      "role": "heading"
+    },
+    {
+      "family": "Verdana",
+      "role": "body"
+    },
+    {
+      "family": "Century Gothic",
+      "role": "body"
+    },
+    {
+      "family": "Roboto",
+      "role": "body"
+    },
+    {
+      "family": "Bungee",
+      "role": "display"
+    }
+  ],
+  "colors": {
+    "primary": "#FBAB0F",
+    "secondary": "#4285F4",
+    "accent": "#FBAB0F",
+    "background": "#FFFFFF",
+    "textPrimary": "#2D2D2D",
+    "link": "#2575FC"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Verdana",
+      "heading": "Montserrat"
+    },
+    "fontStacks": {
+      "heading": [
+        "Bungee",
+        "sans-serif"
+      ],
+      "body": [
+        "Montserrat",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "Montserrat",
+        "Verdana",
+        "Century Gothic"
+      ]
+    },
+    "fontSizes": {
+      "h1": "70px",
+      "h2": "43px",
+      "body": "16px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "6px"
+  },
+  "components": {
+    "input": {
+      "background": "#FFFFFF",
+      "textColor": "#494949",
+      "borderColor": null,
+      "borderRadius": "10px",
+      "borderRadiusCorners": {
+        "topLeft": "10px",
+        "topRight": "10px",
+        "bottomRight": "10px",
+        "bottomLeft": "10px"
+      },
+      "shadow": "none"
+    },
+    "buttonPrimary": {
+      "background": "#FBAB0F",
+      "textColor": "#FFFFFF",
+      "borderRadius": "50px",
+      "borderRadiusCorners": {
+        "topLeft": "50px",
+        "topRight": "50px",
+        "bottomRight": "50px",
+        "bottomLeft": "50px"
+      },
+      "shadow": "none"
+    },
+    "buttonSecondary": {
+      "background": "#FFFFFF",
+      "textColor": "#FBAB0F",
+      "borderColor": "#FBAB0F",
+      "borderRadius": "50px",
+      "borderRadiusCorners": {
+        "topLeft": "50px",
+        "topRight": "50px",
+        "bottomRight": "50px",
+        "bottomLeft": "50px"
+      },
+      "shadow": "none"
+    }
+  },
+  "images": {
+    "logo": "https://onefamhostels.com/wp-content/uploads/2023/05/logo_hor_iso.png.webp",
+    "favicon": "https://onefamhostels.com/wp-content/uploads/fbrfg/apple-touch-icon.png",
+    "ogImage": "https://onefamhostels.com/wp-content/uploads/2023/08/onefambatllo_dayactivity_bunkers.png",
+    "logoHref": "https://onefamhostels.com",
+    "logoAlt": "Logo Onefam Hostels"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Selected #0 because it is visible, located in the header, links to the homepage, and the alt text matches the brand 'ONEFAM Hostels'.",
+    "confidence": 0.95,
+    "source": "llm"
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": 1,
+      "text": "Book Now!",
+      "reasoning": "Button #1 with text 'Book Now!' uses the vibrant brand color #FBAB0F, making it the most prominent call-to-action on the page."
+    },
+    "secondary": {
+      "index": 5,
+      "text": "Our blog",
+      "reasoning": "Button #5 with text 'Our blog' has a different background color (#FFFFFF) and uses the brand color #FBAB0F for text and border, making it a suitable secondary action."
+    },
+    "confidence": 0.95
+  },
+  "personality": {
+    "tone": "modern",
+    "energy": "medium",
+    "targetAudience": "young travelers"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0.95,
+    "colors": 0.9,
+    "overall": 0.925
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is visible, located in the header, links to the homepage, and the alt text matches the brand 'ONEFAM Hostels'.",
+        "confidence": 0.95
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": true,
+      "llmSucceeded": true
+    }
+  }
+}

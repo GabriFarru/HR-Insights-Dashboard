@@ -1,51 +1,145 @@
-/* ── Volunteer Hub — styles ── */
+/* ── OneFam Hostels — Volunteer Hub styles ── */
 
-body.vms-body {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 0.9rem;
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Bungee&display=swap');
+
+:root {
+  --of-amber:       #FBAB0F;
+  --of-amber-dark:  #d98f00;
+  --of-amber-light: #fff4d6;
+  --of-blue:        #4285F4;
+  --of-text:        #2D2D2D;
+  --of-muted:       #6b7280;
+  --of-bg:          #f7f8fa;
+  --of-sidebar:     #1a1a2e;
+  --of-sidebar2:    #16213e;
+  --of-white:       #ffffff;
+  --of-border:      #e5e7eb;
+  --of-radius-btn:  50px;
+  --of-radius-card: 14px;
+  --of-radius-in:   10px;
 }
 
-/* Sidebar */
+/* ── Base ── */
+body.vms-body {
+  font-family: 'Montserrat', Verdana, sans-serif;
+  font-size: 0.875rem;
+  color: var(--of-text);
+  background: var(--of-bg);
+}
+
+/* ── Sidebar ── */
 .vms-sidebar {
-  background: #1e293b;
+  background: var(--of-sidebar);
   color: #f1f5f9;
   min-height: 100vh;
-  width: 220px;
-  min-width: 220px;
+  width: 228px;
+  min-width: 228px;
   flex-shrink: 0;
 }
 
 .vms-sidebar-brand {
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -.01em;
-  color: #fff;
   border-bottom: 1px solid rgba(255,255,255,.08);
+  padding: 20px 20px 18px;
+}
+
+.vms-sidebar-brand img {
+  height: 32px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.vms-sidebar-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,.4);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top: 3px;
+  padding-left: 1px;
 }
 
 .vms-nav-link {
   display: flex;
   align-items: center;
-  padding: .55rem .9rem;
+  padding: .5rem .85rem;
   border-radius: 8px;
-  color: #94a3b8;
+  color: rgba(255,255,255,.55);
   text-decoration: none;
   transition: background .15s, color .15s;
   margin-bottom: 2px;
   font-weight: 500;
+  font-size: .83rem;
 }
 
 .vms-nav-link:hover {
   background: rgba(255,255,255,.07);
-  color: #f1f5f9;
+  color: rgba(255,255,255,.9);
 }
 
 .vms-nav-link.active {
-  background: rgba(99,102,241,.25);
-  color: #a5b4fc;
+  background: var(--of-amber);
+  color: #fff;
+  font-weight: 700;
 }
 
-/* KPI icon */
+.vms-nav-link.active .bi { color: #fff; }
+
+/* ── Bootstrap overrides for OneFam brand ── */
+
+/* Primary = amber */
+.btn-primary {
+  background-color: var(--of-amber) !important;
+  border-color: var(--of-amber) !important;
+  color: #fff !important;
+  border-radius: var(--of-radius-btn) !important;
+  font-weight: 600;
+}
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--of-amber-dark) !important;
+  border-color: var(--of-amber-dark) !important;
+}
+
+.btn-outline-primary {
+  color: var(--of-amber) !important;
+  border-color: var(--of-amber) !important;
+  border-radius: var(--of-radius-btn) !important;
+  font-weight: 600;
+}
+.btn-outline-primary:hover {
+  background-color: var(--of-amber) !important;
+  color: #fff !important;
+}
+
+.btn-outline-secondary, .btn-outline-danger,
+.btn-outline-success, .btn-outline-info,
+.btn-outline-warning {
+  border-radius: var(--of-radius-btn) !important;
+}
+
+.btn { border-radius: var(--of-radius-btn) !important; font-weight: 600; }
+
+/* Forms */
+.form-control, .form-select {
+  border-radius: var(--of-radius-in) !important;
+  border-color: var(--of-border);
+  color: #494949;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--of-amber);
+  box-shadow: 0 0 0 3px rgba(251,171,15,.15);
+}
+
+/* Cards */
+.card {
+  border-radius: var(--of-radius-card) !important;
+  border-color: var(--of-border) !important;
+}
+.card-header { border-radius: var(--of-radius-card) var(--of-radius-card) 0 0 !important; }
+
+/* Headings */
+h1, h2, h3, h4, h5, .fw-bold { font-family: 'Montserrat', sans-serif !important; }
+
+/* ── KPI icon ── */
 .vms-kpi-icon {
   width: 48px;
   height: 48px;
@@ -56,26 +150,25 @@ body.vms-body {
   flex-shrink: 0;
 }
 
-/* Login logo */
-.vms-logo-circle {
-  width: 56px;
-  height: 56px;
-  background: #4f46e5;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ── Login ── */
+.vms-login-bg {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
 }
 
-/* Status badges */
+.vms-login-card {
+  border-radius: 20px !important;
+  border: none !important;
+}
+
+/* ── Status badges ── */
 .badge.vms-status-applicant              { background: #6b7280; }
-.badge.vms-status-approved_for_interview { background: #3b82f6; }
+.badge.vms-status-approved_for_interview { background: var(--of-blue); }
 .badge.vms-status-hired                  { background: #10b981; }
 .badge.vms-status-in_house               { background: #059669; }
-.badge.vms-status-active_volunteer       { background: #6366f1; }
+.badge.vms-status-active_volunteer       { background: var(--of-amber); color: #fff; }
 .badge.vms-status-alumni                 { background: #8b5cf6; }
 
-/* Pipeline stepper */
+/* ── Pipeline stepper ── */
 .vms-pipeline {
   display: flex;
   flex-direction: column;
@@ -90,7 +183,7 @@ body.vms-body {
   top: 10px;
   bottom: 10px;
   width: 2px;
-  background: #e2e8f0;
+  background: var(--of-border);
 }
 
 .vms-pipeline-step {
@@ -106,22 +199,23 @@ body.vms-body {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #e2e8f0;
-  border: 2px solid #e2e8f0;
+  background: var(--of-border);
+  border: 2px solid var(--of-border);
   flex-shrink: 0;
 }
 
-.vms-pipeline-step.done .vms-pipeline-dot { background: #10b981; border-color: #10b981; }
+.vms-pipeline-step.done .vms-pipeline-dot  { background: #10b981; border-color: #10b981; }
 .vms-pipeline-step.active .vms-pipeline-dot {
-  background: #4f46e5; border-color: #4f46e5;
-  box-shadow: 0 0 0 4px rgba(79,70,229,.15);
+  background: var(--of-amber);
+  border-color: var(--of-amber);
+  box-shadow: 0 0 0 4px rgba(251,171,15,.2);
 }
 
-.vms-pipeline-label { color: #6b7280; }
+.vms-pipeline-label { color: var(--of-muted); }
 .vms-pipeline-step.done .vms-pipeline-label,
-.vms-pipeline-step.active .vms-pipeline-label { color: #111827; font-weight: 500; }
+.vms-pipeline-step.active .vms-pipeline-label { color: var(--of-text); font-weight: 600; }
 
-/* Calendar grid */
+/* ── Calendar grid ── */
 .vms-cal-table {
   border-collapse: collapse;
   font-size: 10px;
@@ -139,9 +233,9 @@ body.vms-body {
 }
 
 .vms-cal-table th {
-  background: #f1f5f9;
-  color: #64748b;
-  font-weight: 600;
+  background: #f8f9fb;
+  color: var(--of-muted);
+  font-weight: 700;
   font-size: 9px;
 }
 
@@ -150,25 +244,27 @@ body.vms-body {
   max-width: 140px;
   text-align: left;
   padding: 0 8px;
-  background: #f8fafc;
+  background: #fafafa;
   position: sticky;
   left: 0;
   z-index: 2;
   font-size: 11px;
-  border-right: 1px solid #cbd5e1;
+  border-right: 1px solid #e2e8f0;
 }
 
-.vms-cal-table th.vms-today-col { background: #fde8d8; color: #c2410c; }
-.vms-cal-table td.vms-today-col { background: #fff7ed; }
+.vms-cal-table th.vms-today-col { background: var(--of-amber-light); color: var(--of-amber-dark); }
+.vms-cal-table td.vms-today-col { background: rgba(251,171,15,.06); }
 
-/* Hostel divider */
+/* ── Hostel divider ── */
 .vms-hostel-divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 700;
-  font-size: 13px;
-  color: #374151;
+  font-weight: 800;
+  font-size: 12px;
+  color: var(--of-text);
+  text-transform: uppercase;
+  letter-spacing: .05em;
 }
 
 .vms-hostel-divider::before,
@@ -176,20 +272,22 @@ body.vms-body {
   content: '';
   flex: 1;
   height: 2px;
-  background: #e2e8f0;
+  background: var(--of-border);
 }
 
-/* Cards */
-.card { border-radius: 12px !important; }
-.card-header { border-radius: 12px 12px 0 0 !important; }
-
-/* Table tweaks */
+/* ── Table tweaks ── */
 .table > :not(caption) > * > * { padding-top: .65rem; padding-bottom: .65rem; }
+.table-light { background-color: #f8f9fb !important; }
 
-/* Responsive sidebar */
+/* ── Alert colours ── */
+.alert-warning { background: var(--of-amber-light); border-color: rgba(251,171,15,.3); color: #7a4f00; }
+.badge.bg-warning { background: var(--of-amber) !important; color: #fff !important; }
+
+/* ── Responsive sidebar ── */
 @media (max-width: 768px) {
   .vms-sidebar { width: 56px !important; min-width: 56px !important; }
-  .vms-sidebar-brand,
+  .vms-sidebar-brand img,
+  .vms-sidebar-sub,
   .vms-nav-link span,
   .vms-sidebar .px-4.py-3 a span { display: none; }
   .vms-nav-link { justify-content: center; padding: .7rem; }

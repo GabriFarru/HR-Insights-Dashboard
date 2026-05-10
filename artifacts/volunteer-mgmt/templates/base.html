@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Volunteer Hub{% endblock %}</title>
+  <title>{% block title %}OneFam Volunteer Hub{% endblock %}</title>
+  <link rel="icon" href="https://onefamhostels.com/wp-content/uploads/fbrfg/apple-touch-icon.png">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
@@ -13,53 +14,57 @@
 {% if session.get('logged_in') %}
 <div class="d-flex" style="min-height:100vh">
   <nav class="vms-sidebar d-flex flex-column p-0">
-    <div class="vms-sidebar-brand px-4 py-4">
-      <i class="bi bi-people-fill me-2"></i>Volunteer Hub
+    <div class="vms-sidebar-brand">
+      <img src="https://onefamhostels.com/wp-content/uploads/2023/05/logo_hor_iso.png.webp"
+           alt="OneFam Hostels" onerror="this.style.display='none'">
+      <div class="vms-sidebar-sub">Volunteer Hub</div>
     </div>
-    <ul class="nav flex-column px-2 flex-grow-1 pt-1">
+    <ul class="nav flex-column px-2 flex-grow-1 pt-2">
       <li class="nav-item">
         <a class="vms-nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"
            href="{{ url_for('main.dashboard') }}">
-          <i class="bi bi-speedometer2 me-2"></i>Dashboard
+          <i class="bi bi-speedometer2 me-2"></i><span>Dashboard</span>
         </a>
       </li>
       <li class="nav-item">
         <a class="vms-nav-link {% if 'volunteer' in (request.endpoint or '') and 'employee' not in (request.endpoint or '') and request.endpoint != 'main.schedule' %}active{% endif %}"
            href="{{ url_for('main.volunteer_list') }}">
-          <i class="bi bi-person-lines-fill me-2"></i>Volunteers
+          <i class="bi bi-person-lines-fill me-2"></i><span>Volunteers</span>
         </a>
       </li>
       <li class="nav-item">
         <a class="vms-nav-link {% if 'employee' in (request.endpoint or '') %}active{% endif %}"
            href="{{ url_for('main.employee_list') }}">
-          <i class="bi bi-briefcase-fill me-2"></i>Employees
+          <i class="bi bi-briefcase-fill me-2"></i><span>Employees</span>
         </a>
       </li>
       <li class="nav-item">
         <a class="vms-nav-link {% if request.endpoint == 'main.schedule' %}active{% endif %}"
            href="{{ url_for('main.schedule') }}">
-          <i class="bi bi-calendar3 me-2"></i>Schedule
+          <i class="bi bi-calendar3 me-2"></i><span>Schedule</span>
         </a>
       </li>
       <li class="nav-item">
         <a class="vms-nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}"
            href="{{ url_for('main.settings') }}">
-          <i class="bi bi-gear-fill me-2"></i>Settings
+          <i class="bi bi-gear-fill me-2"></i><span>Settings</span>
         </a>
       </li>
     </ul>
-    <div class="px-4 py-3 border-top border-white border-opacity-10">
-      <a href="{{ url_for('main.logout') }}" class="text-white-50 text-decoration-none small">
-        <i class="bi bi-box-arrow-left me-1"></i>Log out
+    <div class="px-3 py-3" style="border-top:1px solid rgba(255,255,255,.08)">
+      <a href="{{ url_for('main.logout') }}"
+         class="d-flex align-items-center gap-2 text-decoration-none"
+         style="color:rgba(255,255,255,.4);font-size:.78rem;font-weight:600">
+        <i class="bi bi-box-arrow-left"></i><span>Log out</span>
       </a>
     </div>
   </nav>
 
-  <div class="flex-grow-1 d-flex flex-column" style="overflow-x:hidden">
-    <main class="flex-grow-1 p-4 p-lg-5" style="background:#f8fafc">
+  <div class="flex-grow-1 d-flex flex-column" style="overflow-x:hidden;background:var(--of-bg)">
+    <main class="flex-grow-1 p-4 p-lg-5">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
-          <div class="alert alert-{{ category }} alert-dismissible fade show mb-4" role="alert">
+          <div class="alert alert-{{ category }} alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
           </div>

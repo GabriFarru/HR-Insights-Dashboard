@@ -1,34 +1,72 @@
 {% extends 'base.html' %}
-{% block title %}Login — Volunteer Hub{% endblock %}
+{% block title %}Sign In — OneFam Volunteer Hub{% endblock %}
 {% block auth_content %}
-<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background:#f0f4f8">
-  <div class="card shadow-sm border-0" style="width:100%;max-width:400px">
-    <div class="card-body p-5">
-      <div class="text-center mb-4">
-        <div class="vms-logo-circle mx-auto mb-3">
-          <i class="bi bi-people-fill fs-3 text-white"></i>
-        </div>
-        <h4 class="fw-bold mb-1">Volunteer Hub</h4>
-        <p class="text-muted small">Sign in to manage your volunteers</p>
+<div class="min-vh-100 d-flex vms-login-bg">
+
+  <!-- Left panel — brand -->
+  <div class="d-none d-lg-flex flex-column justify-content-between p-5 text-white"
+       style="width:42%;background:rgba(0,0,0,.18)">
+    <div>
+      <img src="https://onefamhostels.com/wp-content/uploads/2023/05/logo_hor_iso.png.webp"
+           alt="OneFam Hostels" style="height:36px;filter:brightness(0) invert(1)"
+           onerror="this.style.display='none'">
+    </div>
+    <div>
+      <div style="font-family:'Bungee',sans-serif;font-size:2.4rem;line-height:1.15;color:var(--of-amber)">
+        Volunteer<br>Hub
       </div>
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }} py-2 small">{{ message }}</div>
-        {% endfor %}
-      {% endwith %}
-      <form method="post" action="{{ url_for('main.login') }}">
-        <div class="mb-3">
-          <label class="form-label small fw-medium">Username</label>
-          <input type="text" name="username" class="form-control" autofocus required>
+      <p class="mt-3 mb-0" style="color:rgba(255,255,255,.65);font-size:.9rem;max-width:280px">
+        Manage your volunteer pipeline, schedules, and hostel teams — all in one place.
+      </p>
+    </div>
+    <div style="color:rgba(255,255,255,.3);font-size:.75rem">
+      © OneFam Hostels
+    </div>
+  </div>
+
+  <!-- Right panel — form -->
+  <div class="flex-grow-1 d-flex align-items-center justify-content-center p-4">
+    <div style="width:100%;max-width:380px">
+
+      <!-- Mobile logo -->
+      <div class="d-lg-none text-center mb-5">
+        <img src="https://onefamhostels.com/wp-content/uploads/2023/05/logo_hor_iso.png.webp"
+             alt="OneFam Hostels" style="height:36px;filter:brightness(0) invert(1)"
+             onerror="this.style.display='none'">
+      </div>
+
+      <div class="vms-login-card card shadow-lg p-2">
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-1" style="font-family:'Montserrat',sans-serif">Welcome back</h5>
+          <p class="text-muted mb-4" style="font-size:.82rem">Sign in to your Volunteer Hub account</p>
+
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} py-2 small border-0">{{ message }}</div>
+            {% endfor %}
+          {% endwith %}
+
+          <form method="post" action="{{ url_for('main.login') }}">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" style="color:var(--of-text)">Username</label>
+              <input type="text" name="username" class="form-control" autofocus required
+                     style="padding:.65rem 1rem">
+            </div>
+            <div class="mb-4">
+              <label class="form-label small fw-semibold" style="color:var(--of-text)">Password</label>
+              <input type="password" name="password" class="form-control" required
+                     autocomplete="current-password" style="padding:.65rem 1rem">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" style="font-size:.9rem">
+              Sign In &rarr;
+            </button>
+          </form>
         </div>
-        <div class="mb-4">
-          <label class="form-label small fw-medium">Password</label>
-          <input type="password" name="password" class="form-control" required>
-        </div>
-        <button type="submit" class="btn btn-primary w-100 fw-semibold">
-          <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
-        </button>
-      </form>
+      </div>
+
+      <p class="text-center mt-4" style="color:rgba(255,255,255,.35);font-size:.75rem">
+        OneFam Hostels · Volunteer Hub
+      </p>
     </div>
   </div>
 </div>
