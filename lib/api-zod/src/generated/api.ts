@@ -362,6 +362,8 @@ export const GetTimeToContactResponse = zod.object({
  */
 export const GetRetentionStatsQueryParams = zod.object({
   officeId: zod.coerce.number().nullish(),
+  dateFrom: zod.coerce.string().nullish(),
+  dateTo: zod.coerce.string().nullish(),
 });
 
 export const GetRetentionStatsResponse = zod.object({

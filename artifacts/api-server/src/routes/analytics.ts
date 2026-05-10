@@ -104,10 +104,12 @@ router.get("/analytics/retention", async (req, res): Promise<void> => {
     res.status(400).json({ error: qp.error.message });
     return;
   }
-  const { officeId } = qp.data;
+  const { officeId, dateFrom, dateTo } = qp.data;
 
   const conditions: SQL[] = [];
   if (officeId != null) conditions.push(eq(employeesTable.officeId, officeId));
+  if (dateFrom != null) conditions.push(gte(employeesTable.hireDate, new Date(dateFrom)));
+  if (dateTo != null) conditions.push(lte(employeesTable.hireDate, new Date(dateTo)));
 
   const rows = await db
     .select({

@@ -41,7 +41,7 @@ export default function Analytics() {
 
   const { data: pipeline } = useGetPipelineStats(params);
   const { data: ttc } = useGetTimeToContact(params);
-  const { data: retention } = useGetRetentionStats({ officeId: officeParam });
+  const { data: retention } = useGetRetentionStats({ officeId: officeParam, dateFrom: params.dateFrom, dateTo: params.dateTo });
   const { data: growth } = useGetGrowthStats(params);
   const { data: officeBreakdown } = useGetOfficeBreakdown({ dateFrom: params.dateFrom, dateTo: params.dateTo });
   const { data: hiringTrend } = useGetHiringTrend({ officeId: officeParam, months: 12 });

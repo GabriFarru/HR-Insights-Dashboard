@@ -374,6 +374,14 @@ paths:
           in: query
           schema:
             type: ["integer", "null"]
+        - name: dateFrom
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: dateTo
+          in: query
+          schema:
+            type: ["string", "null"]
       responses:
         "200":
           description: Retention stats

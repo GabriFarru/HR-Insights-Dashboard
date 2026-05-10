@@ -11,4 +11,12 @@ export type GetRetentionStatsParams = {
    * @nullable
    */
   officeId?: number | null;
+  /**
+   * @nullable
+   */
+  dateFrom?: string | null;
+  /**
+   * @nullable
+   */
+  dateTo?: string | null;
 };

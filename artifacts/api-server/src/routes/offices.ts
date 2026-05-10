@@ -17,7 +17,6 @@ router.get("/offices", async (req, res): Promise<void> => {
   const serialized = offices.map((o) => ({
     ...o,
     createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString() : o.createdAt,
-    updatedAt: o.updatedAt instanceof Date ? o.updatedAt.toISOString() : o.updatedAt,
   }));
   res.json(ListOfficesResponse.parse(serialized));
 });

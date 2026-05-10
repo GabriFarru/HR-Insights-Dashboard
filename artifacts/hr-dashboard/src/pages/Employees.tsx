@@ -314,7 +314,7 @@ export default function Employees() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {e.promotionCount > 0 ? (
+                    {(e.promotionCount ?? 0) > 0 ? (
                       <span className="inline-flex items-center gap-1 text-violet-700 font-medium">
                         {e.promotionCount}x
                       </span>
